@@ -1173,7 +1173,7 @@
     </button>
 </div>
                 <div class="filtros-bar-sm">
-                    <input type="text" id="busca-clientes" placeholder="🔍 Buscar cliente ou telefone..." oninput="renderClientes()"/>
+                    <input type="text" id="busca-clientes" placeholder="🔍 Buscar por nome, telefone, CPF ou pet..." oninput="renderClientes(); if (typeof renderPetsHistorico === 'function') renderPetsHistorico();"/>
                 </div>
 
                 <div id="container-clientes-cadastrados">

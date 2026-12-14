@@ -57,16 +57,40 @@ async function listarClientesBD() {
     }
 }
 
+// ---- Busca de clientes/pets: nome completo, telefone, CPF ou nome do pet ----
+function normalizarBusca(texto) {
+    return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function somenteDigitosBusca(texto) {
+    return String(texto || '').replace(/\D/g, '');
+}
+
+// true se o cliente (ou algum pet dele) combina com o termo digitado.
+// Telefone e CPF são comparados só pelos números, então "61 99682" ou "123.456" funcionam.
+function clienteCorrespondeBusca(c, termo) {
+    const t = normalizarBusca(termo);
+    if (!t)
+        return true;
+
+    const textoNomes = normalizarBusca([c.nome, ...(c.pets || []).map(p => p.nome)].join(' '));
+    if (textoNomes.includes(t))
+        return true;
+
+    const digitos = somenteDigitosBusca(termo);
+    if (digitos) {
+        const cpf = c.cpf || c.usuario?.cpf || '';
+        return somenteDigitosBusca(c.telefone).includes(digitos) || somenteDigitosBusca(cpf).includes(digitos);
+    }
+    return false;
+}
+
 function renderClientes() {
-    const busca = (document.getElementById('busca-clientes')?.value || '').toLowerCase();
+    const busca = document.getElementById('busca-clientes')?.value || '';
 
     // "Clientes Cadastrados" mostra só quem foi cadastrado manualmente pela equipe (+ Novo Cliente).
     // Clientes criados automaticamente por um agendamento vindo do site não entram aqui.
-    const lista = listaClientes.filter(c => c.cadastradoManualmente !== false).filter(c => {
-        const textoPets = (c.pets && c.pets.length > 0) ? c.pets.map(p => p.nome).join(' ') : '';
-        const telefoneBusca = c.telefone || '';
-        return (c.nome + ' ' + textoPets + ' ' + telefoneBusca).toLowerCase().includes(busca);
-    });
+    const lista = listaClientes.filter(c => c.cadastradoManualmente !== false).filter(c => clienteCorrespondeBusca(c, busca));
 
    const cadastrados = lista;
 
@@ -264,7 +288,8 @@ function renderClientes() {
 }
 
 function renderPetsHistorico() {
-    const busca = (document.getElementById('busca-pets-hist')?.value || '').toLowerCase();
+    // A busca da tela (campo 'busca-clientes') vale para as duas abas: Clientes Cadastrados e Pets & Histórico.
+    const busca = document.getElementById('busca-clientes')?.value || '';
     const el = document.getElementById('lista-pets-historico');
 
     if (!el)
@@ -322,8 +347,13 @@ function renderPetsHistorico() {
         });
     });
 
-    const listaPets = Object.values(petsMap)
-            .filter(p => p.pet.toLowerCase().includes(busca) || p.dono.toLowerCase().includes(busca));
+    const listaPets = Object.values(petsMap).filter(p => {
+        if (normalizarBusca(p.pet).includes(normalizarBusca(busca)))
+            return true;
+        // Nome do tutor, telefone ou CPF do tutor
+        const tutor = clientesCadastrados.find(c => c.id === p.clienteId);
+        return tutor ? clienteCorrespondeBusca({...tutor, pets: []}, busca) : false;
+    });
 
     if (!listaPets.length) {
         el.innerHTML = `
