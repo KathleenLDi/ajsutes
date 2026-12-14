@@ -2489,7 +2489,7 @@
                             <!-- Campo invisível que guarda o ID pro backend, quando o item vem do catálogo -->
                             <input type="hidden" id="venda-produto-id">
 
-                            <input type="text" id="venda-produto" class="form-ctrl" placeholder="Digite livremente ou selecione da lista..." required autocomplete="off" oninput="filtrarProdutosDropdown()" onfocus="filtrarProdutosDropdown()">
+                            <input type="text" id="venda-produto" class="form-ctrl" placeholder="Digite livremente ou selecione da lista..." autocomplete="off" oninput="filtrarProdutosDropdown()" onfocus="filtrarProdutosDropdown()">
 
                             <!-- Lista que aparecerá flutuando -->
                             <ul id="dropdown-produtos-venda" class="hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: #f2ece0; border: 1px solid #e6ddc8; border-radius: 0 0 6px 6px; max-height: 220px; overflow-y: auto; z-index: 9999; box-shadow: 0 8px 15px rgba(0,0,0,0.5); padding: 0; margin: 0; list-style: none;"></ul>
@@ -2503,13 +2503,19 @@
                             </div>
                             <div class="field" style="flex: 1; margin-bottom: 0;">
                                 <label style="font-size: 0.8rem; color: #6c6252; display: block; margin-bottom: 5px;">V. Unitário <span style="color:red">*</span></label>
-                                <input type="number" step="0.01" id="venda-valor-unit" class="form-ctrl" placeholder="0.00" required oninput="calcularTotalVenda()" title="Preenchido automaticamente ao selecionar da lista, ou digite livremente">
+                                <input type="number" step="0.01" id="venda-valor-unit" class="form-ctrl" placeholder="0.00" oninput="calcularTotalVenda()" title="Preenchido automaticamente ao selecionar da lista, ou digite livremente">
                             </div>
                             <div class="field" style="flex: 1; margin-bottom: 0;">
                                 <label style="font-size: 0.8rem; color: #6c6252; display: block; margin-bottom: 5px;">Total (R$)</label>
                                 <input type="text" id="venda-total" class="form-ctrl" readonly style="background: #f2ece0; color: #28a745; font-weight: bold; border-color: #28a745;">
                             </div>
                         </div>
+
+                        <!-- VÁRIOS ITENS NA MESMA VENDA -->
+                        <button type="button" onclick="adicionarItemVenda()" class="btn-secundario" style="width:100%; margin-bottom: 10px; border-style: dashed;">
+                            <i class="fas fa-plus"></i> Adicionar à lista (para lançar mais de um item)
+                        </button>
+                        <div id="venda-itens-lista" style="margin-bottom: 15px;"></div>
 
                         <div class="form-group">
                             <label style="font-size: 0.8rem; color: #6c6252; display: block; margin-bottom: 5px;">Forma de Pagamento</label>

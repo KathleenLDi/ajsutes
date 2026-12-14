@@ -381,6 +381,8 @@ async function abrirModalVenda() {
     document.getElementById('form-venda').reset();
     document.getElementById('venda-produto-id').value = '';
     document.getElementById('venda-cliente-id').value = '';
+    itensVenda = [];
+    renderItensVenda();
 
     mudarTipoVenda();
 
@@ -552,146 +554,274 @@ document.addEventListener('click', function (e) {
     }
 });
 
-async function salvarVenda(event) {
-    event.preventDefault();
+// =====================================================================
+// NOVA VENDA COM VÁRIOS ITENS
+// Cada item (produto, serviço avulso ou pacote) é adicionado à lista e, ao concluir,
+// todos são registrados para o mesmo cliente e a mesma forma de pagamento.
+// =====================================================================
+let itensVenda = [];
 
+function formatarMoedaVenda(v) {
+    return 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',');
+}
+
+function escaparHtmlVenda(texto) {
+    return String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Lê o item que está nos campos da tela. Retorna {item} ou {erro}.
+function lerItemVendaAtual() {
     const tipo = document.getElementById('venda-tipo')?.value || 'PRODUTO';
-    const produtoId = document.getElementById('venda-produto-id')?.value;
-    const clienteId = document.getElementById('venda-cliente-id')?.value;
+    const produtoId = document.getElementById('venda-produto-id')?.value || '';
+    const clienteId = document.getElementById('venda-cliente-id')?.value || '';
     const descricao = document.getElementById('venda-produto')?.value.trim() || '';
-
-    if (!descricao) {
-        exibirMensagem('Informe o produto, serviço ou pacote vendido.', 'info');
-        return;
-    }
-
-    const clienteNome = document.getElementById('venda-cliente')?.value.trim() || 'Consumidor Final';
     const petSelect = document.getElementById('venda-pet');
     const petId = petSelect?.value || '';
     const petNome = petId ? (petSelect.options[petSelect.selectedIndex]?.dataset.nome || '') : '';
     const quantidade = parseInt(document.getElementById('venda-qtd')?.value) || 1;
+    const valorUnit = parseFloat(document.getElementById('venda-valor-unit')?.value) || 0;
     const valorTotal = parseFloat(document.getElementById('venda-total')?.value) || 0;
-    const formaPagamento = document.getElementById('venda-forma-pag')?.value || 'DINHEIRO';
 
-    if (!valorTotal || valorTotal <= 0) {
-        exibirMensagem('Informe um valor unitário válido para a venda.', 'info');
+    if (!descricao)
+        return {erro: 'Informe o produto, serviço ou pacote vendido.'};
+
+    if (!valorTotal || valorTotal <= 0)
+        return {erro: 'Informe um valor unitário válido para o item.'};
+
+    if (tipo === 'PACOTE') {
+        if (!clienteId)
+            return {erro: 'Selecione um cliente cadastrado para vender o pacote.'};
+        if (!produtoId)
+            return {erro: 'Selecione um pacote cadastrado na lista.'};
+        if (!petId)
+            return {erro: 'Selecione o pet que receberá o pacote.'};
+    }
+
+    // Só valida estoque quando o item vendido é um produto de fato vinculado ao catálogo
+    // (somando o que já está na lista para o mesmo produto)
+    if (tipo === 'PRODUTO' && produtoId && typeof listaEstoque !== 'undefined') {
+        const produtoNoEstoque = listaEstoque.find(p => p.produto && p.produto.id === parseInt(produtoId));
+        const jaNaLista = itensVenda
+                .filter(i => i.tipo === 'PRODUTO' && String(i.produtoId) === String(produtoId))
+                .reduce((soma, i) => soma + i.quantidade, 0);
+        if (produtoNoEstoque && (quantidade + jaNaLista) > produtoNoEstoque.quantidadeAtual) {
+            return {erro: `⚠️ Estoque insuficiente!<br><br>Você está tentando vender ${quantidade + jaNaLista} unidades (contando a lista), mas só existem ${produtoNoEstoque.quantidadeAtual} disponíveis no estoque.`};
+        }
+    }
+
+    return {item: {tipo, produtoId, descricao, quantidade, valorUnit, valorTotal, petId, petNome}};
+}
+
+function limparCamposItemVenda() {
+    const set = (id, v) => {
+        const el = document.getElementById(id);
+        if (el)
+            el.value = v;
+    };
+    set('venda-produto', '');
+    set('venda-produto-id', '');
+    set('venda-valor-unit', '');
+    set('venda-total', '');
+    if (!document.getElementById('venda-qtd')?.disabled)
+        set('venda-qtd', '1');
+    document.getElementById('dropdown-produtos-venda')?.classList.add('hidden');
+}
+
+function adicionarItemVenda() {
+    const r = lerItemVendaAtual();
+    if (r.erro) {
+        exibirMensagem(r.erro, 'info');
+        return;
+    }
+    itensVenda.push(r.item);
+    limparCamposItemVenda();
+    renderItensVenda();
+    document.getElementById('venda-produto')?.focus();
+}
+
+function removerItemVenda(indice) {
+    itensVenda.splice(indice, 1);
+    renderItensVenda();
+}
+
+function renderItensVenda() {
+    const el = document.getElementById('venda-itens-lista');
+    if (!el)
+        return;
+
+    if (itensVenda.length === 0) {
+        el.innerHTML = '';
         return;
     }
 
-    if (tipo === 'PACOTE') {
-        if (!clienteId) {
-            exibirMensagem('Selecione um cliente cadastrado para vender o pacote.', 'info');
-            return;
-        }
-        if (!produtoId) {
-            exibirMensagem('Selecione um pacote cadastrado na lista.', 'info');
-            return;
-        }
-        if (!petId) {
-            exibirMensagem('Selecione o pet que receberá o pacote.', 'info');
-            return;
-        }
+    const rotulo = {PRODUTO: 'Produto', SERVICO: 'Serviço', PACOTE: 'Pacote'};
+    const totalGeral = itensVenda.reduce((soma, i) => soma + i.valorTotal, 0);
 
-        const params = new URLSearchParams();
-        params.append('clienteId', clienteId);
-        params.append('petId', petId);
-        params.append('pacoteId', produtoId);
-        params.append('formaPagamento', formaPagamento);
+    el.innerHTML = `
+        <div style="border:1px solid #e6ddc8; border-radius:8px; background:#fff; padding:8px 10px;">
+            <div style="font-size:0.72rem; font-weight:700; color:#C9A96E; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">
+                Itens da venda (${itensVenda.length})
+            </div>
+            ${itensVenda.map((i, idx) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #f0ebe0; font-size:0.82rem;">
+                    <div style="min-width:0;">
+                        <strong>${escaparHtmlVenda(i.descricao)}</strong>
+                        <div style="color:#6c6252; font-size:0.72rem;">
+                            ${rotulo[i.tipo] || i.tipo}${i.petNome ? ' · 🐾 ' + escaparHtmlVenda(i.petNome) : ''} · ${i.quantidade}x ${formatarMoedaVenda(i.valorUnit)}
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;">
+                        <span style="color:#28a745; font-weight:700;">${formatarMoedaVenda(i.valorTotal)}</span>
+                        <button type="button" onclick="removerItemVenda(${idx})" title="Remover item" style="background:none; border:none; color:#dc3545; cursor:pointer;"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`).join('')}
+            <div style="display:flex; justify-content:space-between; padding-top:8px; font-weight:700;">
+                <span>Total da venda</span><span style="color:#28a745;">${formatarMoedaVenda(totalGeral)}</span>
+            </div>
+        </div>`;
+}
 
-        try {
+// Registra um item na API. Retorna {ok:true} ou {ok:false, erro}.
+async function enviarItemVenda(item, ctx) {
+    try {
+        if (item.tipo === 'PACOTE') {
+            const params = new URLSearchParams();
+            params.append('clienteId', ctx.clienteId);
+            params.append('petId', item.petId);
+            params.append('pacoteId', item.produtoId);
+            params.append('formaPagamento', ctx.formaPagamento);
+
             const response = await fetch('../api/clientes/vincular-pacote', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
                 body: params
             });
+            if (response.ok)
+                return {ok: true};
+            const erro = await response.json().catch(() => ({}));
+            return {ok: false, erro: erro.erro || 'Erro ao vincular o pacote ao cliente.'};
+        }
 
-            if (!response.ok) {
-                const erro = await response.json().catch(() => ({}));
-                exibirMensagem(erro.erro || 'Erro ao vincular o pacote ao cliente.', 'error');
-                return;
-            }
+        const payload = {
+            quantidade: item.quantidade,
+            valorTotal: item.valorTotal,
+            clienteNome: ctx.clienteNome,
+            clienteId: ctx.clienteId ? parseInt(ctx.clienteId) : null,
+            petNome: item.petNome,
+            formaPagamento: ctx.formaPagamento,
+            dataVenda: new Date().toISOString(),
+            descricao: item.descricao,
+            tipo: item.tipo
+        };
+        // Só vincula ao catálogo de produtos quando o item foi de fato selecionado da lista
+        if (item.tipo === 'PRODUTO' && item.produtoId) {
+            payload.produto = {id: parseInt(item.produtoId)};
+        }
 
-            exibirMensagem('Venda registrada e pacote vinculado ao cliente!', 'success');
-            fecharModalVenda();
+        const response = await fetch('../api/vendas', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+        if (response.ok)
+            return {ok: true};
+
+        const texto = await response.text();
+        let detalhe = texto;
+        try {
+            detalhe = JSON.parse(texto).erro || '';
+        } catch (e) {
+            /* texto simples */
+        }
+        return {ok: false, erro: detalhe || 'Erro ao registrar venda.'};
+    } catch (e) {
+        console.error('Erro de conexão:', e);
+        return {ok: false, erro: 'Falha de conexão com o servidor.'};
+    }
+}
+
+async function salvarVenda(event) {
+    event.preventDefault();
+
+    // Item que está nos campos e ainda não foi "adicionado à lista" entra automaticamente
+    if ((document.getElementById('venda-produto')?.value || '').trim()) {
+        const r = lerItemVendaAtual();
+        if (r.erro) {
+            exibirMensagem(r.erro, 'info');
+            return;
+        }
+        itensVenda.push(r.item);
+        limparCamposItemVenda();
+        renderItensVenda();
+    }
+
+    if (itensVenda.length === 0) {
+        exibirMensagem('Adicione ao menos um item à venda.', 'info');
+        return;
+    }
+
+    const ctx = {
+        clienteId: document.getElementById('venda-cliente-id')?.value || '',
+        clienteNome: document.getElementById('venda-cliente')?.value.trim() || 'Consumidor Final',
+        formaPagamento: document.getElementById('venda-forma-pag')?.value || 'DINHEIRO'
+    };
+
+    if (itensVenda.some(i => i.tipo === 'PACOTE') && !ctx.clienteId) {
+        exibirMensagem('Selecione um cliente cadastrado para vender o pacote.', 'info');
+        return;
+    }
+
+    const botao = event.target.querySelector('button[type="submit"]');
+    const textoBotao = botao ? botao.innerHTML : '';
+    if (botao) {
+        botao.disabled = true;
+        botao.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registrando...';
+    }
+
+    const total = itensVenda.length;
+    const falhas = [];
+    let vendeuPacote = false;
+
+    for (const item of [...itensVenda]) {
+        const r = await enviarItemVenda(item, ctx);
+        if (r.ok) {
+            itensVenda = itensVenda.filter(i => i !== item);
+            if (item.tipo === 'PACOTE')
+                vendeuPacote = true;
+        } else {
+            falhas.push(`${escaparHtmlVenda(item.descricao)}: ${escaparHtmlVenda(r.erro)}`);
+        }
+    }
+
+    if (botao) {
+        botao.disabled = false;
+        botao.innerHTML = textoBotao;
+    }
+    renderItensVenda();
+
+    // Atualiza as telas com o que já foi registrado
+    if (falhas.length < total) {
+        try {
+            const resp = await fetch('../api/vendas-manuais/listar');
+            renderVendasManuais(await resp.json());
+        } catch (error) {
+            console.error('Erro ao carregar vendas', error);
+        }
+        if (vendeuPacote) {
             await listarClientesBD();
             if (typeof carregarVendasPacotes === 'function')
                 await carregarVendasPacotes();
             if (typeof renderClientes === 'function')
                 renderClientes();
-            return;
-        } catch (erro) {
-            console.error('Erro ao vincular pacote:', erro);
-            exibirMensagem('Falha de conexão ao vincular o pacote.', 'error');
-            return;
         }
     }
 
-    // Só valida estoque quando o item vendido é um produto de fato vinculado ao catálogo
-    if (tipo === 'PRODUTO' && produtoId && typeof listaEstoque !== 'undefined') {
-        const produtoNoEstoque = listaEstoque.find(p => p.produto && p.produto.id === parseInt(produtoId));
-        if (produtoNoEstoque && quantidade > produtoNoEstoque.quantidadeAtual) {
-            exibirMensagem(`⚠️ Operação bloqueada: Estoque insuficiente!\n\nVocê está tentando vender ${quantidade} unidades, mas só existem ${produtoNoEstoque.quantidadeAtual} disponíveis no estoque.`, 'info');
-            return;
-        }
-    }
-
-    const payload = {
-        quantidade: quantidade,
-        valorTotal: valorTotal,
-        clienteNome: clienteNome,
-        clienteId: clienteId ? parseInt(clienteId) : null,
-        petNome: petNome,
-        formaPagamento: formaPagamento,
-        dataVenda: new Date().toISOString(),
-        descricao: descricao,
-        tipo: tipo
-    };
-
-    // Só vincula ao catálogo de produtos quando o item foi de fato selecionado da lista
-    if (tipo === 'PRODUTO' && produtoId) {
-        payload.produto = {id: parseInt(produtoId)};
-    }
-
-    try {
-        const response = await fetch('../api/vendas', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-            exibirMensagem("Venda registrada com sucesso!", 'success');
-
-            fecharModalVenda();
-
-            try {
-                const response = await fetch('../api/vendas-manuais/listar');
-                const vendasDoBanco = await response.json();
-                renderVendasManuais(vendasDoBanco);
-            } catch (error) {
-                console.error("Erro ao carregar vendas", error);
-                renderVendasManuais([]);
-            }
-
-        } else {
-            const errorMsg = await response.text();
-            console.error("Erro ao registrar venda: " + errorMsg);
-
-            let detalhe = '';
-            try {
-                const erroJson = JSON.parse(errorMsg);
-                detalhe = erroJson.erro || '';
-            } catch (parseErr) {
-                detalhe = errorMsg;
-            }
-
-            exibirMensagem('Erro ao registrar venda' + (detalhe ? ': ' + detalhe : ''), 'error');
-        }
-    } catch (e) {
-        console.error("Erro de conexão:", e);
-        exibirMensagem("Erro ao tentar conectar com o servidor. Verifique se o backend está rodando.", 'error');
+    if (falhas.length === 0) {
+        exibirMensagem(total === 1 ? 'Venda registrada com sucesso!' : `Venda registrada com sucesso! (${total} itens)`, 'success');
+        fecharModalVenda();
+    } else {
+        const ok = total - falhas.length;
+        exibirMensagem(`${ok} de ${total} item(ns) registrado(s). Não foi possível registrar:<br><br>${falhas.join('<br>')}<br><br>Os itens com erro continuam na lista.`, 'error');
     }
 }
 
