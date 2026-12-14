@@ -105,7 +105,9 @@ public class CadastrarClienteServlet extends HttpServlet {
 
             ClienteDAO clienteDAO = new ClienteDAO();
 
-            Long id = clienteDAO.existeTelefone(telefone);
+            // Só reaproveita um cliente existente se NOME e TELEFONE forem os mesmos.
+            // Antes bastava o telefone: um cliente novo com o telefone de outro era unificado com ele.
+            Long id = clienteDAO.buscarIdPorTelefoneENome(telefone, nome);
             Cliente cliente = null;
 
             if (id != null && id > 0) {

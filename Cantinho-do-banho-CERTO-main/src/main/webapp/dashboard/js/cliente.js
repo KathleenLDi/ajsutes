@@ -302,11 +302,14 @@ function renderPetsHistorico() {
     const listaAgenda = typeof agenda !== 'undefined' ? agenda : [];
     const clientesCadastrados = (typeof listaClientes !== 'undefined' ? listaClientes : [])
             .filter(c => c.cadastradoManualmente !== false);
+    // Cada pet é identificado pelo ID (e não pelo nome): dois pets com o mesmo nome — do mesmo
+    // cliente ou de clientes diferentes — continuam sendo registros separados.
     const petsMap = {};
+    const petsPorNome = {};
 
     clientesCadastrados.forEach(c => {
         (c.pets || []).forEach(pet => {
-            const key = `${(pet.nome || '').trim().toLowerCase()}-${(c.nome || '').trim().toLowerCase()}`;
+            const key = 'id:' + pet.id;
             petsMap[key] = {
                 id: pet.id,
                 pet: pet.nome || 'Sem nome',
@@ -314,6 +317,8 @@ function renderPetsHistorico() {
                 clienteId: c.id,
                 agendamentos: []
             };
+            const chaveNome = `${(pet.nome || '').trim().toLowerCase()}-${(c.nome || '').trim().toLowerCase()}`;
+            (petsPorNome[chaveNome] = petsPorNome[chaveNome] || []).push(key);
         });
     });
 
@@ -321,9 +326,18 @@ function renderPetsHistorico() {
     [...listaHistorico, ...listaAgenda].forEach(a => {
         const nomePet = a.pet || 'Sem nome';
         const nomeDono = a.dono || 'Sem dono';
-        const key = `${nomePet.trim().toLowerCase()}-${nomeDono.trim().toLowerCase()}`;
 
-        if (!petsMap[key])
+        let key = null;
+        if (a.petId != null && petsMap['id:' + a.petId]) {
+            key = 'id:' + a.petId;
+        } else if (a.petId == null) {
+            // Registro antigo sem petId: só associa pelo nome se não houver ambiguidade
+            const candidatos = petsPorNome[`${nomePet.trim().toLowerCase()}-${nomeDono.trim().toLowerCase()}`] || [];
+            if (candidatos.length === 1)
+                key = candidatos[0];
+        }
+
+        if (!key)
             return;
 
         let valorFloat = parseFloat(String(a.valor || a.preco || a.total || 0).replace(',', '.'));
@@ -374,7 +388,7 @@ function renderPetsHistorico() {
 
         // Pacotes deste pet — resumo simples: nome, serviços inclusos, status (concluído/quanto resta) e excluir
         const clienteDoPet = (typeof listaClientes !== 'undefined' ? listaClientes : []).find(c => (c.nome || '').toLowerCase() === nomeDono);
-        const pacotesDoPet = (clienteDoPet?.pacotes || []).filter(pac => (!pac.petNome || pac.petNome.toLowerCase() === nomePet) && pacoteEstaAberto(pac));
+        const pacotesDoPet = (clienteDoPet?.pacotes || []).filter(pac => (pac.petId != null && p.id != null ? String(pac.petId) === String(p.id) : (!pac.petNome || pac.petNome.toLowerCase() === nomePet)) && pacoteEstaAberto(pac));
 
         let pacotesHtml = pacotesDoPet.map(pac => {
             const pendServ = pac.sessoesRestantes || 0;
