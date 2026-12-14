@@ -2191,6 +2191,7 @@ function construirBlocoPacotesPdf(pacotes) {
     }).join('');
 }
 
+// Ponto de entrada do botão "PDF" do cliente: abre a seleção do tipo de relatório.
 function gerarPdfCliente(id) {
     const cliente = listaClientes.find(c => c.id === id);
 
@@ -2204,53 +2205,154 @@ function gerarPdfCliente(id) {
         return;
     }
 
-    const endereco = cliente.endereco;
+    const antigo = document.getElementById('modal-opcoes-pdf-cliente');
+    if (antigo)
+        antigo.remove();
 
-    let body = `<div class="ph"><div class="pt">🐾 Cantinho do Banho</div><div class="ps">Ficha do Cliente · Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>`;
+    const opcoes = [
+        {tipo: 'pacote', icone: '📦', titulo: 'Histórico do pacote aberto', desc: 'Serviços realizados, pendentes e saldo restante do pacote ativo.'},
+        {tipo: 'avulsos', icone: '✂️', titulo: 'Histórico de serviços avulsos', desc: 'Todos os serviços avulsos realizados, independentemente de pacotes.'},
+        {tipo: 'geral', icone: '📋', titulo: 'Histórico geral', desc: 'Pacotes finalizados, pacotes em aberto e serviços avulsos.'}
+    ];
 
+    const overlay = document.createElement('div');
+    overlay.id = 'modal-opcoes-pdf-cliente';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.onclick = e => {
+        if (e.target === overlay)
+            overlay.remove();
+    };
+
+    overlay.innerHTML = `
+        <div style="background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,0.35);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <h3 style="margin:0;font-size:1.05rem;color:#1b1b1b;">Gerar PDF — ${cliente.nome || 'Cliente'}</h3>
+                <button type="button" data-fechar style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#6c6252;">&times;</button>
+            </div>
+            <p style="font-size:0.8rem;color:#6c6252;margin:0 0 14px;">Selecione o relatório que deseja gerar:</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                ${opcoes.map(o => `
+                <button type="button" data-tipo="${o.tipo}" style="text-align:left;background:#faf7f0;border:1px solid #e6ddc8;border-radius:8px;padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:.2s;">
+                    <span style="font-size:1.5rem;">${o.icone}</span>
+                    <span><strong style="display:block;color:#1b1b1b;font-size:0.88rem;">${o.titulo}</strong>
+                    <span style="font-size:0.75rem;color:#6c6252;">${o.desc}</span></span>
+                </button>`).join('')}
+            </div>
+        </div>`;
+
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('[data-fechar]').onclick = () => overlay.remove();
+    overlay.querySelectorAll('[data-tipo]').forEach(btn => {
+        btn.onmouseover = () => {
+            btn.style.borderColor = '#C9A96E';
+            btn.style.background = '#f5eedd';
+        };
+        btn.onmouseout = () => {
+            btn.style.borderColor = '#e6ddc8';
+            btn.style.background = '#faf7f0';
+        };
+        btn.onclick = () => {
+            overlay.remove();
+            gerarPdfHistoricoCliente(id, btn.dataset.tipo);
+        };
+    });
+}
+
+// Pacote com saldo de sessões ainda disponível = pacote aberto.
+function pacoteEstaAberto(pac) {
+    return (pac.sessoesRestantes ?? 0) > 0;
+}
+
+// Detalhe de um pacote: resumo, saldo por serviço (realizadas x pendentes) e sessões em ordem cronológica.
+function construirDetalhePacoteHistoricoPdf(pac) {
+    let html = construirBlocoPacotesPdf([pac]);
+
+    const servicos = pac.servicos || [];
+    if (servicos.length === 0)
+        return html;
+
+    html += `<table><thead><tr>
+        <th>Serviço do pacote</th>
+        <th style="text-align:center;">Contratadas</th>
+        <th style="text-align:center;">Realizadas</th>
+        <th style="text-align:center;">Pendentes (saldo)</th>
+    </tr></thead><tbody>`;
+    servicos.forEach(sv => {
+        const totais = sv.sessoesTotais ?? 0;
+        const restantes = sv.sessoesRestantes ?? 0;
+        html += `<tr><td><strong>${sv.servicoNome || '-'}</strong></td>
+            <td style="text-align:center;">${totais}</td>
+            <td style="text-align:center;">${(sv.sessoesRealizadas || []).length}</td>
+            <td style="text-align:center;"><strong>${restantes}</strong></td></tr>`;
+    });
+    html += `</tbody></table>`;
+
+    const realizadas = [];
+    servicos.forEach(sv => (sv.sessoesRealizadas || []).forEach(r => realizadas.push({
+            servico: r.servico || sv.servicoNome || '-', data: r.data || '', sessao: r.sessao
+        })));
+    realizadas.sort((x, y) => (x.data || '').localeCompare(y.data || ''));
+
+    if (realizadas.length > 0) {
+        html += `<table><thead><tr><th style="width:90px;">Data</th><th>Serviço realizado</th><th style="text-align:center;">Sessão</th></tr></thead><tbody>`;
+        realizadas.forEach(r => {
+            html += `<tr><td>${formatarDataPdf(r.data)}</td><td><strong>${r.servico}</strong></td><td style="text-align:center;">${r.sessao ?? '-'}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+    } else {
+        html += `<p style="color:#6c6252;font-size:12px;padding:6px 0 12px;">Nenhuma sessão realizada neste pacote até o momento.</p>`;
+    }
+    return html;
+}
+
+function gerarPdfHistoricoCliente(id, tipo) {
+    const cliente = listaClientes.find(c => c.id === id);
+    if (!cliente) {
+        exibirMensagem('Cliente não encontrado para gerar PDF.', 'error');
+        return;
+    }
+
+    const titulos = {
+        pacote: 'Histórico do Pacote Aberto',
+        avulsos: 'Histórico de Serviços Avulsos',
+        geral: 'Histórico Geral'
+    };
+
+    const pacotes = (cliente.pacotes || []).slice()
+        .sort((a, b) => (a.dataAssinatura || '').localeCompare(b.dataAssinatura || ''));
+    const abertos = pacotes.filter(pacoteEstaAberto);
+    const finalizados = pacotes.filter(p => !pacoteEstaAberto(p));
+    // Ordem cronológica (mais antigo primeiro) para leitura do histórico
+    const avulsos = coletarHistoricoServicosCliente(cliente.nome).filter(r => !r.isPacote).reverse();
+
+    let body = `<div class="ph"><div class="pt">🐾 Cantinho do Banho</div><div class="ps">${titulos[tipo]} · Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>`;
     body += `<div class="g3">
         <div class="bx"><span class="v" style="font-size:14px">${cliente.nome || '-'}</span><span class="l">Cliente</span></div>
         <div class="bx"><span class="v" style="font-size:14px">${cliente.telefone || '—'}</span><span class="l">WhatsApp</span></div>
         <div class="bx"><span class="v">${(cliente.pets && cliente.pets.length) || 0}</span><span class="l">Pets Cadastrados</span></div>
     </div>`;
 
-    // Bloco com todas as informações preenchidas no cadastro (endereço, e-mail, CPF)
-    const dadosCadastro = [];
-    if (endereco && (endereco.cep || endereco.logradouro)) {
-        dadosCadastro.push(`<strong>CEP:</strong> ${endereco.cep || '-'}`);
-        dadosCadastro.push(`<strong>Endereço:</strong> ${endereco.logradouro || '-'}${endereco.numero ? ', ' + endereco.numero : ''}${endereco.complemento ? ' - ' + endereco.complemento : ''}`);
-        dadosCadastro.push(`<strong>Bairro:</strong> ${endereco.bairro || '-'}`);
-        dadosCadastro.push(`<strong>Cidade/UF:</strong> ${endereco.cidade || '-'}${endereco.uf ? '/' + endereco.uf : ''}`);
-    }
-    if (cliente.email)
-        dadosCadastro.push(`<strong>E-mail:</strong> ${cliente.email}`);
-    if (cliente.cpf)
-        dadosCadastro.push(`<strong>CPF:</strong> ${cliente.cpf}`);
+    const secPacotes = (titulo, lista, vazio) => {
+        let h = `<div class="sec">${titulo} (${lista.length})</div>`;
+        h += lista.length ? lista.map(construirDetalhePacoteHistoricoPdf).join('')
+                : `<p style="color:#6c6252;font-size:12px;padding:10px 0;">${vazio}</p>`;
+        return h;
+    };
+    const secAvulsos = () => `<div class="sec" style="color:#1a3a8a;">Serviços Avulsos (${avulsos.length} registros)</div>`
+                + construirTabelaHistoricoServicosPdf(avulsos, true);
 
-    if (dadosCadastro.length > 0) {
-        body += `<div class="sec">Dados do Cadastro</div>`;
-        body += `<p style="font-size:12px;color:#6c6252;line-height:1.8;margin-bottom:14px;">${dadosCadastro.join(' &nbsp;·&nbsp; ')}</p>`;
-    }
-
-    body += `<div class="sec">Pets</div>`;
-    if (cliente.pets && cliente.pets.length > 0) {
-        body += `<table><thead><tr><th>Nome</th><th>Tipo</th><th>Raça</th><th>Porte</th><th>Observações</th></tr></thead><tbody>`;
-        cliente.pets.forEach(p => {
-            body += `<tr><td><strong>${p.nome || '-'}</strong></td><td>${p.tipo || '-'}</td><td>${p.raca || '-'}</td><td>${p.porte || '-'}</td><td>${p.obs || '-'}</td></tr>`;
-        });
-        body += `</tbody></table>`;
+    if (tipo === 'pacote') {
+        body += secPacotes('Pacote em Aberto', abertos, 'Este cliente não possui pacote aberto.');
+    } else if (tipo === 'avulsos') {
+        body += secAvulsos();
     } else {
-        body += `<p style="color:#6c6252;font-size:12px;padding:10px 0;">Nenhum pet cadastrado.</p>`;
+        body += secPacotes('Pacotes em Aberto', abertos, 'Nenhum pacote em aberto.');
+        body += secPacotes('Pacotes Finalizados', finalizados, 'Nenhum pacote finalizado.');
+        body += secAvulsos();
     }
 
-    body += `<div class="sec">Pacotes</div>`;
-    body += construirBlocoPacotesPdf(cliente.pacotes);
-
-    const registrosCliente = coletarHistoricoServicosCliente(cliente.nome);
-    body += `<div class="sec" style="color:#1a3a8a;">Histórico de Serviços (${registrosCliente.length} registros)</div>`;
-    body += construirTabelaHistoricoServicosPdf(registrosCliente, true);
-
-    pdfWin('Ficha do Cliente — ' + cliente.nome, body);
+    pdfWin(titulos[tipo] + ' — ' + cliente.nome, body);
 }
 
 // Junta agendamentos (avulsos e sessões de pacote) + vendas manuais de serviço avulso
