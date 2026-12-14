@@ -1055,19 +1055,49 @@ params.append('uf', uf);
 async function salvarEdicaoCliente() {
     const btn = document.getElementById('btn-confirmar-edicao');
     const originalHTML = btn.innerHTML;
+
+    const valor = id => {
+        const el = document.getElementById(id);
+        return el ? el.value : null;
+    };
+
+    // Pets alterados (comparados com os dados carregados); campos obrigatórios validados antes de gravar qualquer coisa.
+    const petsAlterados = [];
+    for (const pet of (clienteSendoEditado.pets || [])) {
+        const dados = {};
+        document.querySelectorAll(`.pet-edit-campo[data-pet-id="${pet.id}"]`).forEach(el => {
+            dados[el.dataset.campo] = el.value.trim();
+        });
+        if (Object.keys(dados).length === 0)
+            continue;
+        if (!dados.nome || !dados.tipo || !dados.raca || !dados.porte) {
+            exibirMensagem(`Preencha nome, tipo, raça e porte do pet ${pet.nome || ''}.`, 'error');
+            return;
+        }
+        const mudou = ['nome', 'tipo', 'raca', 'porte', 'obs'].some(c => (dados[c] || '') !== (pet[c] || ''));
+        if (mudou)
+            petsAlterados.push({id: pet.id, ...dados});
+    }
+
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gravando...';
 
     const params = new URLSearchParams();
     params.append('id', clienteSendoEditado.id);
-    params.append('nome', document.getElementById('nome-edit').value);
-    params.append('telefone', document.getElementById('telefone-edit').value);
-    params.append('cep', document.getElementById('cep-edit').value);
-    params.append('logradouro', document.getElementById('logradouro-edit').value);
-    params.append('numero', document.getElementById('numero-edit').value);
-    params.append('bairro', document.getElementById('bairro-edit').value);
-    params.append('cidade', document.getElementById('cidade-edit').value);
-    params.append('uf', document.getElementById('uf-edit').value);
+    params.append('nome', valor('nome-edit'));
+    params.append('telefone', valor('telefone-edit'));
+    params.append('cep', valor('cep-edit'));
+    params.append('logradouro', valor('logradouro-edit'));
+    params.append('numero', valor('numero-edit'));
+    params.append('bairro', valor('bairro-edit'));
+    params.append('cidade', valor('cidade-edit'));
+    params.append('uf', valor('uf-edit'));
+    // Campos novos: só enviados quando existem na tela de edição
+    ['complemento', 'email', 'cpf'].forEach(c => {
+        const v = valor(c + '-edit');
+        if (v !== null)
+            params.append(c, v.trim());
+    });
 
     try {
         const response = await fetch('../api/clientes/atualizar', {
@@ -1075,15 +1105,47 @@ async function salvarEdicaoCliente() {
             body: params
         });
 
-        if (response.ok) {
-            exibirMensagem('Cliente atualizado!', 'success');
-            fecharModalCliente();
-            await carregarClientesDoBanco();
+        if (!response.ok) {
+            const erro = (await response.text()).trim();
+            exibirMensagem('Erro ao salvar alterações' + (erro && erro.length < 200 ? ': ' + erro : '.'), 'error');
+            return;
+        }
+
+        let senhaGerada = '';
+        try {
+            senhaGerada = (await response.json()).senhaGerada || '';
+        } catch (e) {
+            /* resposta sem corpo: nada a mostrar */
+        }
+
+        let falhasPet = 0;
+        for (const pet of petsAlterados) {
+            const r = await fetch('../api/pets/salvar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({...pet, clienteId: clienteSendoEditado.id})
+            });
+            if (!r.ok)
+                falhasPet++;
+        }
+
+        if (falhasPet > 0) {
+            exibirMensagem(`Cliente atualizado, mas ${falhasPet} pet(s) não puderam ser salvos.`, 'error');
         } else {
-            exibirMensagem('Erro ao salvar alterações.', 'error');
+            exibirMensagem('Cliente atualizado!', 'success');
+        }
+
+        fecharModalCliente();
+        await carregarClientesDoBanco();
+        if (typeof renderPetsHistorico === 'function')
+            renderPetsHistorico();
+
+        if (senhaGerada) {
+            alert('Acesso criado para o cliente.\nSenha provisória: ' + senhaGerada + '\n(ele deverá trocá-la no primeiro login)');
         }
     } catch (e) {
         console.error(e);
+        exibirMensagem('Falha de conexão ao salvar alterações.', 'error');
     } finally {
         btn.disabled = false;
         btn.innerHTML = originalHTML;
@@ -1720,34 +1782,31 @@ caixaModal.style.setProperty('width', '600px', 'important');
     const petsCliente = clienteSendoEditado.pets || [];
     const pacotesCliente = clienteSendoEditado.pacotes || [];
 
+    const campoPet = (p, campo, rotulo) => `
+                    <div class="field">
+                        <label class="form-label">${rotulo}</label>
+                        <input type="text" class="form-ctrl pet-edit-campo" data-pet-id="${p.id}" data-campo="${campo}" value="${(p[campo] || '').replace(/"/g, '&quot;')}">
+                    </div>`;
+
     const petsHtmlEdicao = petsCliente.length > 0
         ? petsCliente.map(p => `
             <div style="background:#f2ece0; border:1px solid #e6ddc8; border-radius:8px; padding:12px; margin-bottom:10px;">
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                    <div class="field">
-                        <label class="form-label">Nome do Pet</label>
-                        <input type="text" class="form-ctrl" value="${p.nome || ''}" readonly>
-                    </div>
-
-                    <div class="field">
-                        <label class="form-label">Tipo</label>
-                        <input type="text" class="form-ctrl" value="${p.tipo || ''}" readonly>
-                    </div>
-
-                    <div class="field">
-                        <label class="form-label">Raça</label>
-                        <input type="text" class="form-ctrl" value="${p.raca || ''}" readonly>
-                    </div>
-
+                    ${campoPet(p, 'nome', 'Nome do Pet')}
+                    ${campoPet(p, 'tipo', 'Tipo')}
+                    ${campoPet(p, 'raca', 'Raça')}
                     <div class="field">
                         <label class="form-label">Porte</label>
-                        <input type="text" class="form-ctrl" value="${p.porte || ''}" readonly>
+                        <select class="form-ctrl pet-edit-campo" data-pet-id="${p.id}" data-campo="porte">
+                            ${['Pequeno', 'Médio', 'Grande'].map(o => `<option value="${o}" ${(p.porte || '') === o ? 'selected' : ''}>${o}</option>`).join('')}
+                            ${['Pequeno', 'Médio', 'Grande'].includes(p.porte) || !p.porte ? '' : `<option value="${p.porte}" selected>${p.porte}</option>`}
+                        </select>
                     </div>
                 </div>
 
                 <div class="field" style="margin-top:10px;">
                     <label class="form-label">Observações do Pet</label>
-                    <textarea class="form-ctrl" rows="2" readonly>${p.obs || ''}</textarea>
+                    <textarea class="form-ctrl pet-edit-campo" data-pet-id="${p.id}" data-campo="obs" rows="2">${p.obs || ''}</textarea>
                 </div>
             </div>
         `).join('')
@@ -1886,12 +1945,12 @@ container.innerHTML = `
 
                 <div class="field">
                     <label class="form-label">CPF</label>
-                    <input type="text" class="form-ctrl" value="${clienteSendoEditado.cpf || clienteSendoEditado.usuario?.cpf || ''}" readonly>
+                    <input type="text" id="cpf-edit" class="form-ctrl" value="${clienteSendoEditado.cpf || clienteSendoEditado.usuario?.cpf || ''}" placeholder="000.000.000-00">
                 </div>
 
                 <div class="field">
                     <label class="form-label">E-mail</label>
-                    <input type="text" class="form-ctrl" value="${clienteSendoEditado.email || clienteSendoEditado.usuario?.email || ''}" readonly>
+                    <input type="email" id="email-edit" class="form-ctrl" value="${clienteSendoEditado.email || clienteSendoEditado.usuario?.email || ''}" placeholder="email@exemplo.com">
                 </div>
             </div>
 
@@ -1915,6 +1974,11 @@ container.innerHTML = `
                 <div class="field" style="margin-bottom: 10px;">
                     <label class="form-label">Rua / Logradouro</label>
                     <input type="text" id="logradouro-edit" class="form-ctrl" value="${clienteSendoEditado.endereco?.logradouro || ''}">
+                </div>
+
+                <div class="field" style="margin-bottom: 10px;">
+                    <label class="form-label">Complemento</label>
+                    <input type="text" id="complemento-edit" class="form-ctrl" value="${clienteSendoEditado.endereco?.complemento || ''}">
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr 70px; gap: 10px;">

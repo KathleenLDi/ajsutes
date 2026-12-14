@@ -1,8 +1,12 @@
 package com.app.cantinho_banho.controller;
 
 import com.app.cantinho_banho.dao.ClienteDAO;
+import com.app.cantinho_banho.dao.UsuarioDAO;
 import com.app.cantinho_banho.model.Cliente;
 import com.app.cantinho_banho.model.Endereco;
+import com.app.cantinho_banho.model.Usuario;
+import java.util.UUID;
+import org.mindrot.jbcrypt.BCrypt;
 import com.app.cantinho_banho.resources.Function;
 import java.io.IOException;
 import javax.servlet.annotation.WebServlet;
@@ -80,9 +84,70 @@ public class AtualizarClienteServlet extends HttpServlet {
                     return;
                 }
 
+                // Complemento é opcional e só é alterado se o campo veio na requisição
+                String complemento = request.getParameter("complemento");
+                if (complemento != null) {
+                    if (Function.isInicioBarraInvertida(complemento)) {
+                        erro(response, "O Complemento não pode iniciar com barra invertida.");
+                        return;
+                    }
+                    end.setComplemento(complemento);
+                }
+
                 c.setEndereco(end);
+
+                // E-mail e CPF (dados de acesso). Só são tratados quando enviados e preenchidos.
+                String email = trimOuNulo(request.getParameter("email"));
+                String cpf = trimOuNulo(request.getParameter("cpf"));
+                String senhaGerada = "";
+                UsuarioDAO usuarioDAO = new UsuarioDAO();
+                Usuario usuario = c.getUsuario();
+
+                if (usuario != null) {
+                    if (email != null && !email.equalsIgnoreCase(usuario.getEmail())) {
+                        if (usuarioDAO.existeEmail(email)) {
+                            erro(response, "Este e-mail já está em uso.");
+                            return;
+                        }
+                        usuario.setEmail(email);
+                    }
+                    if (cpf != null && !cpf.equals(usuario.getCpf())) {
+                        if (usuarioDAO.existeCpf(cpf)) {
+                            erro(response, "Este CPF já está em uso.");
+                            return;
+                        }
+                        usuario.setCpf(cpf);
+                    }
+                    usuario.setNome(c.getNome());
+                } else if (email != null || cpf != null) {
+                    if (email == null || cpf == null) {
+                        erro(response, "Para criar o acesso do cliente, informe e-mail e CPF.");
+                        return;
+                    }
+                    if (usuarioDAO.existeEmail(email)) {
+                        erro(response, "Este e-mail já está em uso.");
+                        return;
+                    }
+                    if (usuarioDAO.existeCpf(cpf)) {
+                        erro(response, "Este CPF já está em uso.");
+                        return;
+                    }
+                    senhaGerada = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+                    Usuario novo = new Usuario();
+                    novo.setNome(c.getNome());
+                    novo.setEmail(email);
+                    novo.setCpf(cpf);
+                    novo.setSenha(BCrypt.hashpw(senhaGerada, BCrypt.gensalt()));
+                    novo.setPerfil("Cliente");
+                    novo.setAtivo(true);
+                    novo.setReset_password(true);
+                    c.setUsuario(novo);
+                }
+
                 dao.salvar(c);
                 response.setStatus(200);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"senhaGerada\":\"" + senhaGerada + "\"}");
 
                 com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosCadCliente();
             }
@@ -90,5 +155,15 @@ public class AtualizarClienteServlet extends HttpServlet {
             response.setStatus(500);
             response.getWriter().write("Erro: " + e.getMessage());
         }
+    }
+
+    private static String trimOuNulo(String v) {
+        return (v == null || v.trim().isEmpty()) ? null : v.trim();
+    }
+
+    private static void erro(HttpServletResponse response, String msg) throws IOException {
+        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        response.setContentType("text/plain;charset=UTF-8");
+        response.getWriter().write(msg);
     }
 }
