@@ -343,7 +343,7 @@ function renderPetsHistorico() {
 
         // Pacotes deste pet — resumo simples: nome, serviços inclusos, status (concluído/quanto resta) e excluir
         const clienteDoPet = (typeof listaClientes !== 'undefined' ? listaClientes : []).find(c => (c.nome || '').toLowerCase() === nomeDono);
-        const pacotesDoPet = (clienteDoPet?.pacotes || []).filter(pac => !pac.petNome || pac.petNome.toLowerCase() === nomePet);
+        const pacotesDoPet = (clienteDoPet?.pacotes || []).filter(pac => (!pac.petNome || pac.petNome.toLowerCase() === nomePet) && pacoteEstaAberto(pac));
 
         let pacotesHtml = pacotesDoPet.map(pac => {
             const pendServ = pac.sessoesRestantes || 0;
@@ -374,7 +374,7 @@ function renderPetsHistorico() {
         }).join('');
 
         if (!pacotesHtml)
-            pacotesHtml = '<div style="padding:15px; background:#f2ece0; border:1px solid #e6ddc8; border-radius:8px; text-align:center; color:#6c6252; font-size:0.85rem;"><i class="fas fa-info-circle"></i> Nenhum pacote adquirido por este tutor.</div>';
+            pacotesHtml = '<div style="padding:15px; background:#f2ece0; border:1px solid #e6ddc8; border-radius:8px; text-align:center; color:#6c6252; font-size:0.85rem;"><i class="fas fa-info-circle"></i> Nenhum pacote em andamento para este pet.</div>';
 
         // --- FIM DA LÓGICA DE PACOTES ---
 
@@ -735,158 +735,15 @@ async function excluirPetHistorico(nomePet, nomeDono) {
     }
 }
 
+// PDF do pet: mesmo fluxo do cliente (3 opções), restrito aos dados deste pet.
 function gerarRelatorioPet(nomePet, nomeDono) {
-    // 1. Achar dados do Pet e do Cliente (tutor) na lista de clientes
-    let petInfo = {tipo: 'Não informado', raca: 'Não informada', porte: 'Não informado', obs: ''};
-    let telefoneDono = 'Sem contato';
-    let clienteEncontrado = null;
-
-    if (typeof listaClientes !== 'undefined') {
-        clienteEncontrado = listaClientes.find(c => c.nome.toLowerCase() === nomeDono.toLowerCase());
-        if (clienteEncontrado) {
-            telefoneDono = clienteEncontrado.telefone || 'Sem contato';
-            if (clienteEncontrado.pets) {
-                const p = clienteEncontrado.pets.find(x => x.nome.toLowerCase() === nomePet.toLowerCase());
-                if (p) {
-                    petInfo.tipo = p.tipo || 'Não informado';
-                    petInfo.raca = p.raca || 'Não informada';
-                    petInfo.porte = p.porte || 'Não informado';
-                    petInfo.obs = p.obs || '';
-                }
-            }
-        }
+    const cliente = (typeof listaClientes !== 'undefined' ? listaClientes : [])
+            .find(c => (c.nome || '').toLowerCase() === (nomeDono || '').toLowerCase());
+    if (!cliente) {
+        exibirMensagem('Tutor não encontrado para gerar PDF.', 'error');
+        return;
     }
-
-    // 2. Filtrar Histórico EXCLUSIVO deste Pet (agendamentos) + vendas manuais de serviço avulso
-    const todosServicos = (typeof historico !== 'undefined' && typeof agenda !== 'undefined') ? [...historico, ...agenda] : [];
-
-    const historicoPetAgendado = todosServicos.filter(a =>
-        (a.pet || '').toLowerCase() === nomePet.toLowerCase() &&
-                (a.dono || '').toLowerCase() === nomeDono.toLowerCase()
-    );
-
-    const vendasManuaisPet = (typeof window.vendasAtual !== 'undefined' ? window.vendasAtual : [])
-            .filter(v => v.tipo === 'SERVICO'
-                    && (v.pet || '').toLowerCase() === nomePet.toLowerCase()
-                    && (v.cliente || '').toLowerCase() === nomeDono.toLowerCase());
-
-    // 3. Totais (Calcula apenas serviços avulsos pagos - Corrigido o bug do Case Sensitive;
-    // vendas manuais já são consideradas pagas, pois só são registradas depois de concluídas)
-    const totalAgendado = historicoPetAgendado.filter(a => {
-        const statusReal = (a.statusPag || a.status_pagamento || a.status || '').toUpperCase();
-        return statusReal === 'PAGO' || statusReal === 'CONCLUÍDO' || statusReal === 'CONCLUIDO';
-    }).reduce((sum, a) => {
-        let valorFloat = parseFloat(String(a.valor || a.preco || a.total || 0).replace(',', '.'));
-
-        const isPacote = a.vendaPacote || a.pacoteNome || a.pacoteId || a.pacote ||
-                (a.formaPagamento && String(a.formaPagamento).toLowerCase().includes('pacote')) ||
-                (a.formaPag && String(a.formaPag).toLowerCase().includes('pacote')) ||
-                (valorFloat === 0 && (a.statusPag || '').toUpperCase() === 'PAGO');
-
-        return sum + (isPacote ? 0 : valorFloat);
-    }, 0);
-
-    const totalVendasManuais = vendasManuaisPet.reduce((sum, v) => sum + (v.valor || 0), 0);
-    const totalGasto = totalAgendado + totalVendasManuais;
-
-    // Junta os dois tipos de registro num formato único, pronto para a tabela do histórico
-    const registrosAgendados = historicoPetAgendado.map(a => {
-        let valorFloat = parseFloat(String(a.valor || 0).replace(',', '.'));
-        const isPacote = a.vendaPacote || a.pacoteNome || a.pacoteId || a.pacote ||
-                (a.formaPag && String(a.formaPag).toLowerCase().includes('pacote')) ||
-                (a.formaPagamento && String(a.formaPagamento).toLowerCase().includes('pacote')) ||
-                (valorFloat === 0 && (a.statusPag || '').toUpperCase() === 'PAGO');
-        let dataLimpa = a.data || '';
-        if (dataLimpa.includes('T'))
-            dataLimpa = dataLimpa.split('T')[0];
-        return {
-            data: dataLimpa,
-            hora: a.hora || '',
-            servico: a.servico || '-',
-            valor: valorFloat,
-            funcionario: a.funcionario && a.funcionario !== 'null' ? a.funcionario : null,
-            isPacote: isPacote,
-            pacoteNome: a.pacoteNome || 'Pacote',
-            sessaoUsada: a.sessaoUtilizada || a.sessao || '?'
-        };
-    });
-
-    const registrosVendasManuais = vendasManuaisPet.map(v => {
-        const dt = v.data || '';
-        const [dataRaw, horaRaw] = dt.includes('T') ? dt.split('T') : [dt, ''];
-        return {
-            data: dataRaw,
-            hora: horaRaw,
-            servico: v.descricao || 'Serviço Avulso',
-            valor: v.valor || 0,
-            funcionario: null,
-            isPacote: false,
-            pacoteNome: '',
-            sessaoUsada: ''
-        };
-    });
-
-    const historicoPet = [...registrosAgendados, ...registrosVendasManuais].sort((a, b) =>
-        ((b.data || '') + (b.hora || '')).localeCompare((a.data || '') + (a.hora || ''))
-    );
-
-    // 4. Construir o HTML do PDF
-    let body = `<div class="ph"><div class="pt">🐾 Cantinho do Banho</div><div class="ps">Prontuário de Serviços do Pet · Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>`;
-
-    // Bloco: Identificação
-    body += `<div style="background:#f8f6f2;border-radius:7px;padding:12px 16px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px; border:1px solid #e8e0d0;">
-                <div>
-                    <strong style="display:block;margin-bottom:2px; font-size:16px; color:#C9A96E;">🐾 ${nomePet}</strong>
-                    <span style="color:#555"><strong>Espécie/Tipo:</strong> ${petInfo.tipo}</span><br>
-                    <span style="color:#555"><strong>Raça:</strong> ${petInfo.raca}</span><br>
-                    <span style="color:#555"><strong>Porte:</strong> ${petInfo.porte}</span>
-                </div>
-                <div>
-                    <strong style="display:block;margin-bottom:2px; font-size:14px; color:#333;">👤 Tutor: ${nomeDono}</strong>
-                    <span style="color:#555">📱 ${telefoneDono}</span><br><br>
-                    <span style="color:#555"><strong>Total Gasto (Serviços Avulsos):</strong> <br><span style="color:#1a6a2a; font-size:14px; font-weight:bold;">R$ ${totalGasto.toFixed(2).replace('.', ',')}</span></span>
-                </div>
-             </div>`;
-
-    if (petInfo.obs) {
-        body += `<div style="background:#fff8e6;border-radius:6px;padding:9px 13px;font-size:12px;color:#7a5a00;margin-bottom:15px; border:1px solid #ffeeba;"><strong>⚠️ Observações Médicas / Comportamentais:</strong><br> ${petInfo.obs}</div>`;
-    }
-
-    // Bloco: Todas as informações preenchidas no cadastro do tutor (endereço, e-mail, CPF)
-    if (clienteEncontrado) {
-        const endereco = clienteEncontrado.endereco;
-        const dadosCadastro = [];
-        if (endereco && (endereco.cep || endereco.logradouro)) {
-            dadosCadastro.push(`<strong>CEP:</strong> ${endereco.cep || '-'}`);
-            dadosCadastro.push(`<strong>Endereço:</strong> ${endereco.logradouro || '-'}${endereco.numero ? ', ' + endereco.numero : ''}${endereco.complemento ? ' - ' + endereco.complemento : ''}`);
-            dadosCadastro.push(`<strong>Bairro:</strong> ${endereco.bairro || '-'}`);
-            dadosCadastro.push(`<strong>Cidade/UF:</strong> ${endereco.cidade || '-'}${endereco.uf ? '/' + endereco.uf : ''}`);
-        }
-        if (clienteEncontrado.email)
-            dadosCadastro.push(`<strong>E-mail:</strong> ${clienteEncontrado.email}`);
-        if (clienteEncontrado.cpf)
-            dadosCadastro.push(`<strong>CPF:</strong> ${clienteEncontrado.cpf}`);
-
-        if (dadosCadastro.length > 0) {
-            body += `<div class="sec">Dados do Cadastro do Tutor</div>`;
-            body += `<p style="font-size:12px;color:#6c6252;line-height:1.8;margin-bottom:15px;">${dadosCadastro.join(' &nbsp;·&nbsp; ')}</p>`;
-        }
-
-        // Cada pacote pertence a um pet específico — no PDF do pet, mostra só os dele.
-        const pacotesDoPet = (clienteEncontrado.pacotes || []).filter(pac =>
-            !pac.petNome || pac.petNome.toLowerCase() === nomePet.toLowerCase()
-        );
-
-        body += `<div class="sec">Pacotes</div>`;
-        body += construirBlocoPacotesPdf(pacotesDoPet);
-    }
-
-    // Bloco: Histórico
-    body += `<div class="sec" style="color:#1a3a8a;">Histórico de Serviços (${historicoPet.length} registros)</div>`;
-    body += construirTabelaHistoricoServicosPdf(historicoPet, false);
-
-    if (typeof pdfWin === 'function')
-        pdfWin('Prontuário — ' + nomePet, body);
+    gerarPdfCliente(cliente.id, nomePet);
 }
 
 // ================= FLUXO DE CRIAR ACESSO (CLIENTE) =================
@@ -2194,7 +2051,7 @@ function construirBlocoPacotesPdf(pacotes) {
 }
 
 // Ponto de entrada do botão "PDF" do cliente: abre a seleção do tipo de relatório.
-function gerarPdfCliente(id) {
+function gerarPdfCliente(id, petNome) {
     const cliente = listaClientes.find(c => c.id === id);
 
     if (!cliente) {
@@ -2228,7 +2085,7 @@ function gerarPdfCliente(id) {
     overlay.innerHTML = `
         <div style="background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,0.35);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <h3 style="margin:0;font-size:1.05rem;color:#1b1b1b;">Gerar PDF — ${cliente.nome || 'Cliente'}</h3>
+                <h3 style="margin:0;font-size:1.05rem;color:#1b1b1b;">Gerar PDF — ${petNome ? petNome + ' (tutor: ' + (cliente.nome || '') + ')' : (cliente.nome || 'Cliente')}</h3>
                 <button type="button" data-fechar style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#6c6252;">&times;</button>
             </div>
             <p style="font-size:0.8rem;color:#6c6252;margin:0 0 14px;">Selecione o relatório que deseja gerar:</p>
@@ -2256,7 +2113,7 @@ function gerarPdfCliente(id) {
         };
         btn.onclick = () => {
             overlay.remove();
-            gerarPdfHistoricoCliente(id, btn.dataset.tipo);
+            gerarPdfHistoricoCliente(id, btn.dataset.tipo, petNome);
         };
     });
 }
@@ -2308,7 +2165,7 @@ function construirDetalhePacoteHistoricoPdf(pac) {
     return html;
 }
 
-function gerarPdfHistoricoCliente(id, tipo) {
+function gerarPdfHistoricoCliente(id, tipo, petNome) {
     const cliente = listaClientes.find(c => c.id === id);
     if (!cliente) {
         exibirMensagem('Cliente não encontrado para gerar PDF.', 'error');
@@ -2321,19 +2178,32 @@ function gerarPdfHistoricoCliente(id, tipo) {
         geral: 'Histórico Geral'
     };
 
-    const pacotes = (cliente.pacotes || []).slice()
+    const petLower = (petNome || '').toLowerCase();
+    // Com pet informado, mantém só os pacotes e serviços deste pet.
+    const pacotes = (cliente.pacotes || [])
+        .filter(pac => !petLower || !pac.petNome || pac.petNome.toLowerCase() === petLower)
         .sort((a, b) => (a.dataAssinatura || '').localeCompare(b.dataAssinatura || ''));
     const abertos = pacotes.filter(pacoteEstaAberto);
     const finalizados = pacotes.filter(p => !pacoteEstaAberto(p));
     // Ordem cronológica (mais antigo primeiro) para leitura do histórico
-    const avulsos = coletarHistoricoServicosCliente(cliente.nome).filter(r => !r.isPacote).reverse();
+    const avulsos = coletarHistoricoServicosCliente(cliente.nome)
+        .filter(r => !r.isPacote && (!petLower || (r.pet || '').toLowerCase() === petLower)).reverse();
 
     let body = `<div class="ph"><div class="pt">🐾 Cantinho do Banho</div><div class="ps">${titulos[tipo]} · Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>`;
-    body += `<div class="g3">
+    if (petNome) {
+        const pet = (cliente.pets || []).find(x => (x.nome || '').toLowerCase() === petLower) || {};
+        body += `<div class="g3">
+        <div class="bx"><span class="v" style="font-size:14px">🐾 ${petNome}</span><span class="l">Pet${pet.raca ? ' · ' + pet.raca : ''}</span></div>
+        <div class="bx"><span class="v" style="font-size:14px">${cliente.nome || '-'}</span><span class="l">Tutor</span></div>
+        <div class="bx"><span class="v" style="font-size:14px">${cliente.telefone || '—'}</span><span class="l">WhatsApp</span></div>
+    </div>`;
+    } else {
+        body += `<div class="g3">
         <div class="bx"><span class="v" style="font-size:14px">${cliente.nome || '-'}</span><span class="l">Cliente</span></div>
         <div class="bx"><span class="v" style="font-size:14px">${cliente.telefone || '—'}</span><span class="l">WhatsApp</span></div>
         <div class="bx"><span class="v">${(cliente.pets && cliente.pets.length) || 0}</span><span class="l">Pets Cadastrados</span></div>
     </div>`;
+    }
 
     const secPacotes = (titulo, lista, vazio) => {
         let h = `<div class="sec">${titulo} (${lista.length})</div>`;
@@ -2354,7 +2224,7 @@ function gerarPdfHistoricoCliente(id, tipo) {
         body += secAvulsos();
     }
 
-    pdfWin(titulos[tipo] + ' — ' + cliente.nome, body);
+    pdfWin(titulos[tipo] + ' — ' + (petNome || cliente.nome), body);
 }
 
 // Junta agendamentos (avulsos e sessões de pacote) + vendas manuais de serviço avulso
