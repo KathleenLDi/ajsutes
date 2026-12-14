@@ -2489,7 +2489,12 @@
                             <!-- Campo invisível que guarda o ID pro backend, quando o item vem do catálogo -->
                             <input type="hidden" id="venda-produto-id">
 
-                            <input type="text" id="venda-produto" class="form-ctrl" placeholder="Digite livremente ou selecione da lista..." autocomplete="off" oninput="filtrarProdutosDropdown()" onfocus="filtrarProdutosDropdown()">
+                            <div style="position: relative;">
+                                <input type="text" id="venda-produto" class="form-ctrl" style="padding-right: 38px;" placeholder="Digite livremente ou selecione da lista..." autocomplete="off" oninput="filtrarProdutosDropdown()" onfocus="filtrarProdutosDropdown()">
+                                <button type="button" id="venda-item-seta" onclick="alternarListaItensVenda()" title="Ver opções" style="position: absolute; right: 0; top: 0; bottom: 0; width: 36px; background: none; border: none; color: #6c6252; cursor: pointer;">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
 
                             <!-- Lista que aparecerá flutuando -->
                             <ul id="dropdown-produtos-venda" class="hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: #f2ece0; border: 1px solid #e6ddc8; border-radius: 0 0 6px 6px; max-height: 220px; overflow-y: auto; z-index: 9999; box-shadow: 0 8px 15px rgba(0,0,0,0.5); padding: 0; margin: 0; list-style: none;"></ul>
@@ -2512,8 +2517,8 @@
                         </div>
 
                         <!-- VÁRIOS ITENS NA MESMA VENDA -->
-                        <button type="button" onclick="adicionarItemVenda()" class="btn-secundario" style="width:100%; margin-bottom: 10px; border-style: dashed;">
-                            <i class="fas fa-plus"></i> Adicionar à lista (para lançar mais de um item)
+                        <button type="button" onclick="adicionarItemVenda()" class="btn-secundario" title="Adicionar este item à lista para lançar mais de um item na mesma venda" style="width:100%; margin-bottom: 10px; border-style: dashed;">
+                            <i class="fas fa-plus"></i> Venda
                         </button>
                         <div id="venda-itens-lista" style="margin-bottom: 15px;"></div>
 

@@ -442,7 +442,21 @@ async function mudarTipoVenda() {
     }
 }
 
-function filtrarProdutosDropdown() {
+// Seta do campo: abre/fecha a lista completa de opções (sem filtrar pelo que está digitado)
+function alternarListaItensVenda() {
+    const dropdown = document.getElementById('dropdown-produtos-venda');
+    if (!dropdown)
+        return;
+    if (!dropdown.classList.contains('hidden')) {
+        dropdown.classList.add('hidden');
+        return;
+    }
+    // Não foca o campo: o foco refiltraria a lista pelo texto digitado
+    filtrarProdutosDropdown(true);
+}
+
+function filtrarProdutosDropdown(mostrarTodos) {
+    mostrarTodos = mostrarTodos === true;
     const input = document.getElementById('venda-produto');
     const inputId = document.getElementById('venda-produto-id');
     const dropdown = document.getElementById('dropdown-produtos-venda');
@@ -452,10 +466,10 @@ function filtrarProdutosDropdown() {
 
     // Limpa o ID vinculado ao catálogo sempre que o texto é editado à mão —
     // o usuário pode continuar digitando livremente sem selecionar da lista.
-    if (inputId)
+    if (inputId && !mostrarTodos)
         inputId.value = '';
 
-    const filtro = input.value.toLowerCase();
+    const filtro = mostrarTodos ? '' : input.value.toLowerCase();
     const tipo = document.getElementById('venda-tipo')?.value || 'PRODUTO';
 
     let itens = [];
@@ -549,7 +563,8 @@ function calcularTotalVenda() {
 document.addEventListener('click', function (e) {
     const input = document.getElementById('venda-produto');
     const dropdown = document.getElementById('dropdown-produtos-venda');
-    if (input && dropdown && e.target !== input && !dropdown.contains(e.target)) {
+    const seta = document.getElementById('venda-item-seta');
+    if (input && dropdown && e.target !== input && !dropdown.contains(e.target) && !(seta && seta.contains(e.target))) {
         dropdown.classList.add('hidden');
     }
 });
