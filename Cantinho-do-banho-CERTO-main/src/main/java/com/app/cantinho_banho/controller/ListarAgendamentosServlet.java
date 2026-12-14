@@ -39,6 +39,9 @@ public class ListarAgendamentosServlet extends HttpServlet {
 
             json.append("{");
             json.append("\"id\":").append(a.getId()).append(",");
+            // Ids reais: permitem diferenciar pets/clientes com o mesmo nome
+            json.append("\"petId\":").append(a.getPet() != null ? a.getPet().getId() : null).append(",");
+            json.append("\"clienteId\":").append(a.getPet() != null && a.getPet().getDono() != null ? a.getPet().getDono().getId() : null).append(",");
             json.append("\"pet\":\"").append(escapeJson(nomePet)).append("\",");
             json.append("\"dono\":\"").append(escapeJson(nomeDono)).append("\",");
             json.append("\"contato\":\"").append(escapeJson(telDono)).append("\",");

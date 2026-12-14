@@ -50,14 +50,20 @@ public class ListarClientesServlet extends HttpServlet {
                 json.append("\"temUsuario\":").append(temUsuario).append(",");
                 json.append("\"cadastradoManualmente\":").append(c.isCadastradoManualmente()).append(",");
 
+                // Contato do cliente (cadastro próprio); se vazio, usa o do login quando existir
+                String emailCliente = c.getEmail();
+                String cpfCliente = c.getCpf();
                 if (temUsuario) {
                     Usuario u = c.getUsuario();
-                    json.append("\"email\":\"").append(escapeJson(u.getEmail())).append("\",");
-                    json.append("\"cpf\":\"").append(escapeJson(u.getCpf())).append("\",");
-                } else {
-                    json.append("\"email\":\"\",");
-                    json.append("\"cpf\":\"\",");
+                    if (emailCliente == null || emailCliente.isEmpty()) {
+                        emailCliente = u.getEmail();
+                    }
+                    if (cpfCliente == null || cpfCliente.isEmpty()) {
+                        cpfCliente = u.getCpf();
+                    }
                 }
+                json.append("\"email\":\"").append(escapeJson(emailCliente == null ? "" : emailCliente)).append("\",");
+                json.append("\"cpf\":\"").append(escapeJson(cpfCliente == null ? "" : cpfCliente)).append("\",");
 
                 // 🟢 INÍCIO DO BLOCO DE ENDEREÇO
                 json.append("\"endereco\":");

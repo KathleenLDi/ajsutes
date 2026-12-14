@@ -105,7 +105,9 @@ public class CadastrarClienteServlet extends HttpServlet {
 
             ClienteDAO clienteDAO = new ClienteDAO();
 
-            Long id = clienteDAO.existeTelefone(telefone);
+            // Só reaproveita um cliente existente se NOME e TELEFONE forem os mesmos.
+            // Antes bastava o telefone: um cliente novo com o telefone de outro era unificado com ele.
+            Long id = clienteDAO.buscarIdPorTelefoneENome(telefone, nome);
             Cliente cliente = null;
 
             if (id != null && id > 0) {
@@ -116,6 +118,14 @@ public class CadastrarClienteServlet extends HttpServlet {
                 cliente = new Cliente();
                 cliente.setNome(nome);
                 cliente.setTelefone(telefone);
+            }
+
+            // Guarda e-mail e CPF também no cadastro do cliente (contato), independente de haver login
+            if (email != null && !email.trim().isEmpty()) {
+                cliente.setEmail(email.trim());
+            }
+            if (cpf != null && !cpf.trim().isEmpty()) {
+                cliente.setCpf(cpf.trim());
             }
 
             // Este cadastro sempre passa pela tela "+ Novo Cliente" da equipe,
