@@ -5,8 +5,6 @@ import com.app.cantinho_banho.dao.UsuarioDAO;
 import com.app.cantinho_banho.model.Cliente;
 import com.app.cantinho_banho.model.Endereco;
 import com.app.cantinho_banho.model.Usuario;
-import java.util.UUID;
-import org.mindrot.jbcrypt.BCrypt;
 import com.app.cantinho_banho.resources.Function;
 import java.io.IOException;
 import javax.servlet.annotation.WebServlet;
@@ -96,58 +94,53 @@ public class AtualizarClienteServlet extends HttpServlet {
 
                 c.setEndereco(end);
 
-                // E-mail e CPF (dados de acesso). Só são tratados quando enviados e preenchidos.
-                String email = trimOuNulo(request.getParameter("email"));
-                String cpf = trimOuNulo(request.getParameter("cpf"));
-                String senhaGerada = "";
+                // E-mail e CPF: dados de contato do cliente (não exigem login).
+                // Só são alterados quando enviados; campo enviado vazio limpa o dado.
+                String emailParam = request.getParameter("email");
+                String cpfParam = request.getParameter("cpf");
                 UsuarioDAO usuarioDAO = new UsuarioDAO();
                 Usuario usuario = c.getUsuario();
 
-                if (usuario != null) {
-                    if (email != null && !email.equalsIgnoreCase(usuario.getEmail())) {
-                        if (usuarioDAO.existeEmail(email)) {
+                if (emailParam != null) {
+                    String email = trimOuNulo(emailParam);
+                    if (email != null && !email.equalsIgnoreCase(c.getEmail())) {
+                        boolean usadoPorUsuario = usuarioDAO.existeEmail(email)
+                                && !(usuario != null && email.equalsIgnoreCase(usuario.getEmail()));
+                        if (dao.existeEmailEmOutroCliente(email, c.getId()) || usadoPorUsuario) {
                             erro(response, "Este e-mail já está em uso.");
                             return;
                         }
+                    }
+                    c.setEmail(email);
+                    // Cliente que já tem acesso: mantém o login em sincronia (login não pode ficar sem e-mail)
+                    if (usuario != null && email != null) {
                         usuario.setEmail(email);
                     }
-                    if (cpf != null && !cpf.equals(usuario.getCpf())) {
-                        if (usuarioDAO.existeCpf(cpf)) {
+                }
+
+                if (cpfParam != null) {
+                    String cpf = trimOuNulo(cpfParam);
+                    if (cpf != null && !cpf.equals(c.getCpf())) {
+                        boolean usadoPorUsuario = usuarioDAO.existeCpf(cpf)
+                                && !(usuario != null && cpf.equals(usuario.getCpf()));
+                        if (dao.existeCpfEmOutroCliente(cpf, c.getId()) || usadoPorUsuario) {
                             erro(response, "Este CPF já está em uso.");
                             return;
                         }
+                    }
+                    c.setCpf(cpf);
+                    if (usuario != null && cpf != null) {
                         usuario.setCpf(cpf);
                     }
+                }
+
+                if (usuario != null) {
                     usuario.setNome(c.getNome());
-                } else if (email != null || cpf != null) {
-                    if (email == null || cpf == null) {
-                        erro(response, "Para criar o acesso do cliente, informe e-mail e CPF.");
-                        return;
-                    }
-                    if (usuarioDAO.existeEmail(email)) {
-                        erro(response, "Este e-mail já está em uso.");
-                        return;
-                    }
-                    if (usuarioDAO.existeCpf(cpf)) {
-                        erro(response, "Este CPF já está em uso.");
-                        return;
-                    }
-                    senhaGerada = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-                    Usuario novo = new Usuario();
-                    novo.setNome(c.getNome());
-                    novo.setEmail(email);
-                    novo.setCpf(cpf);
-                    novo.setSenha(BCrypt.hashpw(senhaGerada, BCrypt.gensalt()));
-                    novo.setPerfil("Cliente");
-                    novo.setAtivo(true);
-                    novo.setReset_password(true);
-                    c.setUsuario(novo);
                 }
 
                 dao.salvar(c);
                 response.setStatus(200);
                 response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"senhaGerada\":\"" + senhaGerada + "\"}");
 
                 com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosCadCliente();
             }

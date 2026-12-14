@@ -23,6 +23,11 @@ public class Cliente implements Serializable {
     @Column(nullable = false)
     private String telefone;
 
+    // Contato do cliente: não exige login. Quando o cliente tem Usuario (acesso), os dois ficam sincronizados.
+    @Column(length = 14)
+    private String cpf;
+    private String email;
+
     @OneToMany(mappedBy = "dono")
     private List<Pet> pets;
 
@@ -73,6 +78,22 @@ public class Cliente implements Serializable {
 
     public void setPets(List<Pet> pets) {
         this.pets = pets;
+    }
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public Usuario getUsuario() {

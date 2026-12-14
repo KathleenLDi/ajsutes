@@ -78,6 +78,28 @@ public class ClienteDAO {
         }
     }
 
+    /** CPF já guardado no cadastro de OUTRO cliente (o próprio é ignorado). */
+    public boolean existeCpfEmOutroCliente(String cpf, Long idAtual) {
+        return contar("cpf", cpf, idAtual) > 0;
+    }
+
+    /** E-mail já guardado no cadastro de OUTRO cliente (o próprio é ignorado). */
+    public boolean existeEmailEmOutroCliente(String email, Long idAtual) {
+        return contar("email", email, idAtual) > 0;
+    }
+
+    private long contar(String campo, String valor, Long idAtual) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery("SELECT COUNT(c) FROM Cliente c WHERE LOWER(c." + campo + ") = :v AND c.id <> :id", Long.class)
+                    .setParameter("v", valor.toLowerCase())
+                    .setParameter("id", idAtual)
+                    .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
     public void remover(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

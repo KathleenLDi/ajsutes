@@ -118,6 +118,14 @@ public class CadastrarClienteServlet extends HttpServlet {
                 cliente.setTelefone(telefone);
             }
 
+            // Guarda e-mail e CPF também no cadastro do cliente (contato), independente de haver login
+            if (email != null && !email.trim().isEmpty()) {
+                cliente.setEmail(email.trim());
+            }
+            if (cpf != null && !cpf.trim().isEmpty()) {
+                cliente.setCpf(cpf.trim());
+            }
+
             // Este cadastro sempre passa pela tela "+ Novo Cliente" da equipe,
             // então marca (ou confirma) que o cliente é de cadastro manual.
             cliente.setCadastradoManualmente(true);

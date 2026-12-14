@@ -1143,13 +1143,6 @@ async function salvarEdicaoCliente() {
             return;
         }
 
-        let senhaGerada = '';
-        try {
-            senhaGerada = (await response.json()).senhaGerada || '';
-        } catch (e) {
-            /* resposta sem corpo: nada a mostrar */
-        }
-
         let falhasPet = 0;
         for (const pet of petsAlterados) {
             const r = await fetch('../api/pets/salvar', {
@@ -1171,10 +1164,6 @@ async function salvarEdicaoCliente() {
         await carregarClientesDoBanco();
         if (typeof renderPetsHistorico === 'function')
             renderPetsHistorico();
-
-        if (senhaGerada) {
-            alert('Acesso criado para o cliente.\nSenha provisória: ' + senhaGerada + '\n(ele deverá trocá-la no primeiro login)');
-        }
     } catch (e) {
         console.error(e);
         exibirMensagem('Falha de conexão ao salvar alterações.', 'error');
