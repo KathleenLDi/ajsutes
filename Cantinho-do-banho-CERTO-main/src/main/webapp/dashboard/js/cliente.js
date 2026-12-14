@@ -122,8 +122,10 @@ function renderClientes() {
     Sem pacote ativo
 </div>`;
 
-        if (c.pacotes && c.pacotes.length > 0) {
-            blocoDestaqueHtml = c.pacotes.map(pac => {
+        // O card mostra apenas pacotes em andamento; os concluídos aparecem somente no PDF geral.
+        const pacotesEmAndamento = (c.pacotes || []).filter(pacoteEstaAberto);
+        if (pacotesEmAndamento.length > 0) {
+            blocoDestaqueHtml = pacotesEmAndamento.map(pac => {
                 const pendServ = pac.sessoesRestantes || 0;
                 const totalServ = pac.sessoesTotais || 0;
                 const usadoServ = totalServ - pendServ;
