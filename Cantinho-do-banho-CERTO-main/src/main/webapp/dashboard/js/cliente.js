@@ -77,7 +77,8 @@ function clienteCorrespondeBusca(c, termo) {
     if (textoNomes.includes(t))
         return true;
 
-    const digitos = somenteDigitosBusca(termo);
+    // Telefone/CPF: só compara números quando o termo não tem letras (ex.: "teste 2" não vira busca por número)
+    const digitos = /^[\d\s().+-]+$/.test(String(termo).trim()) ? somenteDigitosBusca(termo) : '';
     if (digitos) {
         const cpf = c.cpf || c.usuario?.cpf || '';
         return somenteDigitosBusca(c.telefone).includes(digitos) || somenteDigitosBusca(cpf).includes(digitos);
@@ -1100,13 +1101,14 @@ async function salvarEdicaoCliente() {
         });
         if (Object.keys(dados).length === 0)
             continue;
-        if (!dados.nome || !dados.tipo || !dados.raca || !dados.porte) {
-            exibirMensagem(`Preencha nome, tipo, raça e porte do pet ${pet.nome || ''}.`, 'error');
+        const mudou = ['nome', 'tipo', 'raca', 'porte', 'obs'].some(c => (dados[c] || '') !== (pet[c] || ''));
+        if (!mudou)
+            continue;
+        if (!dados.nome) {
+            exibirMensagem(`O nome do pet ${pet.nome || ''} não pode ficar vazio.`, 'error');
             return;
         }
-        const mudou = ['nome', 'tipo', 'raca', 'porte', 'obs'].some(c => (dados[c] || '') !== (pet[c] || ''));
-        if (mudou)
-            petsAlterados.push({id: pet.id, ...dados});
+        petsAlterados.push({id: pet.id, ...dados});
     }
 
     btn.disabled = true;
@@ -1829,7 +1831,7 @@ caixaModal.style.setProperty('width', '600px', 'important');
                         <label class="form-label">Porte</label>
                         <select class="form-ctrl pet-edit-campo" data-pet-id="${p.id}" data-campo="porte">
                             ${['Pequeno', 'Médio', 'Grande'].map(o => `<option value="${o}" ${(p.porte || '') === o ? 'selected' : ''}>${o}</option>`).join('')}
-                            ${['Pequeno', 'Médio', 'Grande'].includes(p.porte) || !p.porte ? '' : `<option value="${p.porte}" selected>${p.porte}</option>`}
+                            ${['Pequeno', 'Médio', 'Grande'].includes(p.porte) ? '' : `<option value="${p.porte || ''}" selected>${p.porte || 'Não informado'}</option>`}
                         </select>
                     </div>
                 </div>
