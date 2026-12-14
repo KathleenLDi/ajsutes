@@ -1,0 +1,1059 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Cantinho do Banho — Pet Shop Premium</title>
+
+        <!-- Bootstrap -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+        <!-- FontAwesome -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+        <!-- AOS -->
+        <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"/>
+        <!-- Google Fonts (Cinzel + Cormorant Garamond) -->
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet"/>
+        <!-- Estilos -->
+        <link rel="stylesheet" href="style.css"/>
+        <style>html {
+                scroll-behavior: smooth;
+                overflow-x: hidden;
+
+                .custom-alert-overlay {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.85);
+                    backdrop-filter: blur(8px);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 9999;
+                    opacity: 0;
+                    transition: var(--trans);
+                }
+
+                .custom-alert-box {
+                    background: var(--preto-card);
+                    border: 1px solid var(--borda-forte);
+                    border-radius: var(--radius);
+                    padding: 30px;
+                    max-width: 400px;
+                    width: 90%;
+                    text-align: center;
+                    box-shadow: var(--sombra-dourada);
+                    transform: translateY(-20px);
+                    transition: var(--trans);
+                }
+
+                .custom-alert-overlay.active {
+                    opacity: 1;
+                }
+                .custom-alert-overlay.active .custom-alert-box {
+                    transform: translateY(0);
+                }
+
+                .custom-alert-icon {
+                    font-size: 3rem;
+                    color: var(--dourado);
+                    margin-bottom: 20px;
+                }
+
+                .custom-alert-text {
+                    font-family: 'Cormorant Garamond', serif;
+                    color: var(--texto);
+                    font-size: 1.2rem;
+                    margin-bottom: 25px;
+                }
+
+                .custom-alert-btn {
+                    background: var(--dourado);
+                    color: var(--preto);
+                    border: none;
+                    padding: 10px 30px;
+                    border-radius: var(--radius-sm);
+                    font-family: 'Cinzel', serif;
+                    font-weight: bold;
+                    cursor: pointer;
+                    transition: var(--trans);
+                }
+
+                .custom-alert-btn:hover {
+                    background: var(--dourado-claro);
+                    transform: scale(1.05);
+                }
+
+            }</style>
+    </head>
+    <body>
+
+        <!-- BOTÃO FLUTUANTE WHATSAPP -->
+        <a href="https://wa.me/5561998735296?text=Quero%20agendar" target="_blank" class="whatsapp-float" aria-label="Agendar pelo WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+            <span class="whatsapp-tooltip">Agende agora!</span>
+        </a>
+
+        <!-- NAVBAR -->
+        <nav class="navbar navbar-expand-lg fixed-top">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <img src="imagens/logo-icon.png" alt="Cantinho do Banho" class="navbar-logo-img">
+                    Cantinho do Banho
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menu">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="#sobre">Quem Somos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#servicos">Serviços</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#avaliacoes">Avaliações</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#agendamento">Agendamento</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#contato">Contato</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <header class="hero-premium">
+            <div class="hero-overlay"></div>
+            <div class="hero-particles">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="container hero-content text-center" data-aos="fade-up" data-aos-duration="1000">
+                <p class="hero-eyebrow">✦ Pet Shop Premium ✦</p>
+                <h1>Cuidado Premium<br><em>Para Seu Melhor Amigo</em></h1>
+                <p class="hero-subtitle">
+                    Sofisticação, carinho e expertise no tratamento do seu pet.<br>Agende seu momento especial conosco.
+                </p>
+                <div class="hero-buttons">
+                    <a href="#agendamento" class="btn-hero btn-hero-outline">
+                        <i class="fas fa-calendar-check"></i> Agende seu Horário
+                    </a>
+                    <a href="#servicos" class="btn-hero btn-hero-solid">
+                        <i class="fa fa-paw"></i> Conhecer serviços
+                    </a>
+                </div>
+                <div class="hero-badges" data-aos="fade-up" data-aos-delay="300">
+                    <div class="hero-badge"><i class="fa fa-heart"></i><span>Carinho</span></div>
+                    <div class="hero-badge"><i class="fa fa-shield-alt"></i><span>Segurança</span></div>
+                    <div class="hero-badge"><i class="fa fa-star"></i><span>Excelência</span></div>
+                </div>
+            </div>
+            <div class="hero-scroll-hint">
+                <span></span>
+            </div>
+        </header>
+
+        <!-- DIVISOR (linha dourada, igual às demais) -->
+        <div class="section-divider-gold"></div>
+
+        <!-- SOBRE -->
+        <section id="sobre" class="section-sobre">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6" data-aos="fade-right">
+                        <p class="section-label">Nossa História</p>
+                        <h2 class="section-title">Quem Somos</h2>
+                        <p class="section-text">
+                            No <strong>Cantinho do Banho</strong> oferecemos mais do que serviços: cuidamos com amor, carinho e dedicação total.
+                            Um espaço onde cada pet é tratado como parte da família, com profissionais apaixonados e técnicas refinadas.
+                        </p>
+                        <div class="sobre-stats">
+                            <div class="stat-item">
+                                <span class="stat-num">4.6★</span>
+                                <span class="stat-label">Google</span>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <span class="stat-num">98+</span>
+                                <span class="stat-label">Avaliações</span>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <span class="stat-num">8</span>
+                                <span class="stat-label">Serviços</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6" data-aos="fade-left" data-aos-delay="150">
+                        <div class="sobre-card">
+                            <i class="fas fa-award sobre-icon"></i>
+                            <h4>Compromisso com a excelência</h4>
+                            <p>Cada detalhe importa. Dos produtos utilizados ao toque final — entregamos o melhor para o seu pet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIVISOR DOURADO -->
+        <div class="section-divider-gold">
+            <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+                <path d="M0,20 C240,35 480,5 720,20 C960,35 1200,5 1440,20" fill="none" stroke="url(#goldWaveGradient)" stroke-width="2"/>
+                <defs>
+                    <linearGradient id="goldWaveGradient" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#C9A96E" stop-opacity="0"/>
+                        <stop offset="50%" stop-color="#E8D5A3" stop-opacity="1"/>
+                        <stop offset="100%" stop-color="#C9A96E" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- PRODUTOS -->
+        <section id="produtos" class="section-produtos">
+            <div class="container" data-aos="fade-up">
+                <div class="text-center mb-5">
+                    <p class="section-label">Qualidade que faz a diferença</p>
+                    <h2 class="section-title">Produtos Profissionais</h2>
+                    <p class="section-text" style="max-width:700px;margin:0 auto">
+                        Trabalhamos com a linha Hydra by Pet Society, com fórmulas de alta performance para higienização, hidratação e brilho, com cuidado profissional do início ao fim do banho.
+                    </p>
+                </div>
+                <div class="row g-4 align-items-stretch">
+                    <div class="col-md-6" data-aos="fade-right" data-aos-delay="100">
+                        <div class="produto-card">
+                            <img src="imagens/produto-hydra-neutralizador.jpeg" alt="Shampoo Hydra PRO Neutralizador de Odores" class="produto-img">
+                            <div class="produto-info">
+                                <h4>PRO Neutralizador de Odores</h4>
+                                <p>Shampoo de uso profissional que remove maus odores e hidrata com extrato de aveia, com pH balanceado para o dia a dia do banho.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6" data-aos="fade-left" data-aos-delay="200">
+                        <div class="produto-card">
+                            <img src="imagens/produto-hydra-luxo.jpeg" alt="Linha Hydra Tentações LUXO" class="produto-img">
+                            <div class="produto-info">
+                                <h4>Linha Tentações LUXO</h4>
+                                <p>Shampoo e máscara hidratante enriquecidos com vitamina E e ômegas 6 e 9, para brilho e maciez em qualquer tipo de pelagem.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVIÇOS -->
+        <section id="servicos" class="section-servicos">
+            <div class="container">
+                <div class="text-center mb-5" data-aos="fade-up">
+                    <p class="section-label">O que oferecemos</p>
+                    <h2 class="section-title">Nossos Serviços</h2>
+                </div>
+                <div class="row g-4">
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="50">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-banho"><i class="fas fa-bath"></i></div>
+                            <h5>Banho</h5>
+                            <p>Cuidado e limpeza completa para seu pet.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="100">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-tosa"><i class="fas fa-cut"></i></div>
+                            <h5>Tosas Especializadas</h5>
+                            <p>Tosas personalizadas conforme raça e estilo.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="150">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-trimming"><i class="fas fa-dog"></i></div>
+                            <h5>Trimming</h5>
+                            <p>Ajustes finos para acabamento perfeito.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="200">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-pelagem"><i class="fas fa-paw"></i></div>
+                            <h5>Recuperação de Pelagem</h5>
+                            <p>Tratamento intensivo para pelagem danificada.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="250">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-cronograma"><i class="fas fa-stream"></i></div>
+                            <h5>Cronograma Capilar</h5>
+                            <p>Hidratação intensiva em ciclos personalizados.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="300">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-coloracao"><i class="fas fa-palette"></i></div>
+                            <h5>Coloração</h5>
+                            <p>Colorações seguras e criativas para pets!</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="350">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-cronoterapia"><i class="fas fa-spa"></i></div>
+                            <h5>Cromoterapia</h5>
+                            <p>Relaxamento e equilíbrio com terapia de cores.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="400">
+                        <div class="service-card">
+                            <div class="service-icon-wrap icone-boutique"><i class="fas fa-store"></i></div>
+                            <h5>Boutique Pet</h5>
+                            <p>Acessórios e produtos premium para seu pet.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- DIVISOR DOURADO -->
+        <div class="section-divider-gold">
+            <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+                <path d="M0,20 C240,35 480,5 720,20 C960,35 1200,5 1440,20" fill="none" stroke="url(#goldWaveGradient)" stroke-width="2"/>
+            </svg>
+        </div>
+
+        <!-- GALERIA -->
+        <section id="galeria" class="section-galeria">
+            <div class="container" data-aos="fade-up">
+                <div class="text-center mb-5">
+                    <p class="section-label">Momentos especiais</p>
+                    <h2 class="section-title">Nossos Clientes</h2>
+                </div>
+                <div id="petCarousel" class="carousel slide carousel-premium" data-bs-ride="carousel" data-bs-interval="3500">
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <img src="imagens/pet1.jpeg" class="d-block w-100" alt="Pet 1">
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="imagens/pet2.jpeg" class="d-block w-100" alt="Pet 2">
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="imagens/pet3.jpeg" class="d-block w-100" alt="Pet 3">
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="imagens/pet4.jpeg" class="d-block w-100" alt="Pet 4">
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="imagens/pet5.jpeg" class="d-block w-100" alt="Pet 5">
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="imagens/pet6.jpeg" class="d-block w-100" alt="Pet 6">
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="imagens/pet7 (2).jpeg" class="d-block w-100" alt="Pet 7">
+                        </div>
+
+                        <div class="carousel-item">
+                            <img src="imagens/pet8.jpeg" class="d-block w-100" alt="Pet 8">
+                        </div>
+
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#petCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#petCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+                <div class="carousel-indicators-custom">
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="0" class="active"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="1"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="2"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="3"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="4"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="5"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="6"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="7"></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIVISOR DOURADO -->
+        <div class="section-divider-gold">
+            <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+                <path d="M0,20 C240,35 480,5 720,20 C960,35 1200,5 1440,20" fill="none" stroke="url(#goldWaveGradient)" stroke-width="2"/>
+            </svg>
+        </div>
+
+        <!-- AVALIAÇÕES -->
+        <section id="avaliacoes" class="section-avaliacoes">
+            <div class="container">
+                <div class="text-center mb-5" data-aos="fade-up">
+                    <p class="section-label">Depoimentos</p>
+                    <h2 class="section-title">O que nossos clientes dizem</h2>
+                    <div class="google-rating-badge">
+                        <i class="fab fa-google"></i>
+                        <span class="stars-text">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                        <span>4,9 no Google</span>
+                    </div>
+                </div>
+
+                <div class="review-carousel-wrapper" data-aos="fade-up" data-aos-delay="100">
+                    <div class="review-track" id="reviewTrack">
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">E</div>
+                                <div class="review-info"><strong>Emile Mesquita</strong><small>Local Guide &middot; 25 avaliações</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Cantinho do banho é de confiança. A Cacau adora todo mundo e eu me sinto segura ao deixá-la sob os cuidados deles. São carinhosos, chamam pelo nome e tratam super bem a minha bebê de quatro patas.&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Cacau</span><span class="review-time">5 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">L</div>
+                                <div class="review-info"><strong>Luciana Araujo</strong><small>2 avaliações &middot; 1 foto</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Só tenho elogios, tanto pelo cuidado e carinho que todos têm com os nossos pets. Minha cachorrinha vai toda feliz pois sabe que vai ser muito bem tratada!&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Cliente fiel</span><span class="review-time">6 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">M</div>
+                                <div class="review-info"><strong>Marcelo Sebastiao</strong><small>Local Guide &middot; 54 avaliações</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Eles são fantásticos, acolhedores. Aconselho conhecerem, levem o seu Pet para eles cuidarem que vale a pena e vão amar.&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Cliente satisfeito</span><span class="review-time">6 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">T</div>
+                                <div class="review-info"><strong>Talita Mendes</strong><small>Local Guide &middot; 12 avaliações</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Ótimo pet shop. Minha Lolla sai sempre cheirosa, é bem tratada. Profissionais excelentes. Volto sempre.&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Lolla</span><span class="review-time">3 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">A</div>
+                                <div class="review-info"><strong>Ana Carolina Canellas</strong><small>11 avaliações &middot; 12 fotos</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Sempre meus pets foram muito bem cuidados e bem atendidos. Recomendo!&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Vários pets</span><span class="review-time">7 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">J</div>
+                                <div class="review-info"><strong>Jane Eyre Queiroz</strong><small>Local Guide &middot; 19 avaliações</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Roupinhas lindas, e uma diversidade de produtos maravilhosos. A Equipe é muito atenciosa. Amei!!!&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Cliente fiel</span><span class="review-time">4 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">A</div>
+                                <div class="review-info"><strong>Alice Ribeiro</strong><small>3 avaliações &middot; 1 foto</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;O Cantinho é de confiança, pessoal atencioso e ainda consigo acompanhar o banho do meu cachorrinho pelo vidro!&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Cliente satisfeita</span><span class="review-time">1 ano atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">L</div>
+                                <div class="review-info"><strong>Luiz Alencar</strong><small>Local Guide &middot; 147 avaliações</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Excelente pessoal. Tratam com muito carinho.&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Local Guide</span><span class="review-time">7 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">N</div>
+                                <div class="review-info"><strong>Natália Oliveira</strong><small>4 avaliações &middot; 1 foto</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Sempre levo minha cachorrinha lá. O atendimento é ótimo, a tosa muito bem feita. São muito carinhosos. O espaço está sempre limpinho. Eu adoro e recomendo.&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Cliente fiel</span><span class="review-time">6 anos atrás</span></div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-avatar">G</div>
+                                <div class="review-info"><strong>Gabriel Silva</strong><small>Local Guide &middot; 19 avaliações</small></div>
+                                <i class="fab fa-google review-google-icon"></i>
+                            </div>
+                            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p class="review-text">&ldquo;Levei os cachorros da minha mãe e saíram bem limpinhos e cheirosos, o cheiro do banho durou dias!!!! Experiência satisfatória demais comparada com outros pets da região.&rdquo;</p>
+                            <div class="review-footer"><span><i class="fas fa-paw"></i> Cliente satisfeito</span><span class="review-time">2 anos atrás</span></div>
+                        </div>
+
+                    </div>
+
+                    <div class="review-nav">
+                        <button class="review-btn" id="reviewPrev"><i class="fas fa-chevron-left"></i></button>
+                        <div class="review-dots" id="reviewDots"></div>
+                        <button class="review-btn" id="reviewNext"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- DIVISOR DOURADO -->
+        <div class="section-divider-gold">
+            <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+                <path d="M0,20 C240,35 480,5 720,20 C960,35 1200,5 1440,20" fill="none" stroke="url(#goldWaveGradient)" stroke-width="2"/>
+            </svg>
+        </div>
+
+        <script>
+            (function () {
+                var wrapper = document.querySelector('.review-carousel-wrapper');
+                var track = document.getElementById('reviewTrack');
+                var cards = track.querySelectorAll('.review-card');
+                var dotsContainer = document.getElementById('reviewDots');
+                var total = cards.length;
+                var current = 0;
+                var perPage = 1;
+                var pageWidth = 0;      // largura visível de uma "página" (px)
+                var MARGIN = 20;        // margem horizontal total do card (10px + 10px no CSS)
+
+                function calcPerPage() {
+                    return window.innerWidth >= 992 ? 3 : (window.innerWidth >= 576 ? 2 : 1);
+                }
+                function pageCount() {
+                    return Math.ceil(total / perPage);
+                }
+
+                function buildDots() {
+                    dotsContainer.innerHTML = '';
+                    for (var i = 0; i < pageCount(); i++) {
+                        var d = document.createElement('button');
+                        d.className = 'review-dot';
+                        d.setAttribute('data-i', i);
+                        d.addEventListener('click', function () {
+                            goTo(+this.getAttribute('data-i'));
+                        });
+                        dotsContainer.appendChild(d);
+                    }
+                }
+
+                function position(instant) {
+                    if (instant) track.style.transition = 'none';
+                    track.style.transform = 'translateX(-' + (current * pageWidth) + 'px)';
+                    if (instant) { void track.offsetWidth; track.style.transition = ''; }
+                    dotsContainer.querySelectorAll('.review-dot').forEach(function (d, i) {
+                        d.classList.toggle('active', i === current);
+                    });
+                }
+
+                // (Re)calcula larguras em pixels — robusto no PC, tablet e celular
+                function layout() {
+                    perPage = calcPerPage();
+                    pageWidth = wrapper.clientWidth;
+                    var cardOuter = pageWidth / perPage;         // espaço total por card (com margem)
+                    var cardWidth = Math.max(cardOuter - MARGIN, 0);
+                    cards.forEach(function (c) { c.style.width = cardWidth + 'px'; });
+                    track.style.width = (cardOuter * total) + 'px';
+                    if (current > pageCount() - 1) current = pageCount() - 1;
+                    if (current < 0) current = 0;
+                    buildDots();
+                    position(true);
+                }
+
+                function goTo(page) {
+                    var p = pageCount();
+                    current = ((page % p) + p) % p;              // navegação circular
+                    position(false);
+                }
+
+                document.getElementById('reviewNext').addEventListener('click', function () { goTo(current + 1); });
+                document.getElementById('reviewPrev').addEventListener('click', function () { goTo(current - 1); });
+
+                // Auto play
+                setInterval(function () { goTo(current + 1); }, 4000);
+
+                // Recalcula a largura em vários gatilhos, garantindo bom
+                // comportamento no PC, tablet e celular (e ao girar a tela):
+                var rt;
+                window.addEventListener('load', layout);            // após CSS/fontes/imagens
+                window.addEventListener('resize', function () {      // redimensionar / girar
+                    clearTimeout(rt);
+                    rt = setTimeout(layout, 120);
+                });
+                if (window.ResizeObserver) {                        // 1ª medição com largura real
+                    new ResizeObserver(function () { layout(); }).observe(wrapper);
+                } else {
+                    layout();
+                }
+            })();
+        </script>
+
+        <!-- AGENDAMENTO -->
+        <section id="agendamento" class="section-agendamento">
+            <div class="container" data-aos="fade-up">
+                <div class="text-center mb-5">
+                    <p class="section-label">Reserve seu horário</p>
+                    <h2 class="section-title">Agende seu Horário</h2>
+                </div>
+                <div class="agendamento-card">
+                    <!-- FORMULÁRIO -->
+                    <div id="form-agendamento">
+
+                        <form onsubmit="enviarAgendamento(event)">
+                            <div class="row g-3">
+
+                                <div class="col-md-3 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-user"></i>
+                                        <input id="nome" class="form-input" placeholder="Seu nome" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fab fa-whatsapp"></i>
+                                        <input type="tel" id="tel" class="form-input" placeholder="WhatsApp" required maxlength="15" oninput="mascaraTelefone(this)">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-paw"></i>
+                                        <input id="pet" class="form-input" placeholder="Nome do Pet" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-dog"></i>
+                                        <select id="tipo-pet" class="form-input" required>
+                                            <option value="" disabled selected>Tipo de Pet...</option>
+                                            <option value="Cachorro">Cachorro</option>
+                                            <option value="Gato">Gato</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-paw"></i>
+                                        <input type="text" id="racaPet" class="form-input" placeholder="Raça do Pet" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-expand-arrows-alt"></i>
+                                        <select id="portePet" class="form-input" required>
+                                            <option value="" disabled selected>Porte do Pet...</option>
+                                            <option value="Pequeno">Pequeno (até 10kg)</option>
+                                            <option value="Medio">Médio (11kg a 25kg)</option>
+                                            <option value="Grande">Grande (acima de 25kg)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-sm-12">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-scissors"></i>
+                                        <select id="servico" class="form-input" required>
+                                            <option value="" disabled selected>Escolha o serviço...</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-calendar"></i>
+                                        <input id="data" type="date" class="form-input" required onchange="validarDataAgendamento(this)">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="input-group-custom">
+                                        <i class="fas fa-clock"></i>
+                                        <input id="hora" type="time" class="form-input" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 col-sm-12">
+                                    <button type="submit" class="btn-agendar w-100" id="btn-agendar" style="height: 100%;">
+                                        <i class="fa fa-paper-plane"></i> Enviar
+                                    </button>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                    <!-- MENSAGEM DE SUCESSO -->
+                    <div id="agendamento-sucesso" style="display:none; text-align:center; padding:48px 24px;">
+                        <div style="font-size:3.5rem; margin-bottom:16px;">🐾</div>
+                        <h3 style="color:#C9A96E; font-family:'Cinzel',serif; font-size:1.4rem; margin-bottom:12px;">Pedido Enviado com Sucesso!</h3>
+                        <p style="color:#ccc; font-size:0.95rem; margin-bottom:8px;">Seu agendamento foi recebido!</p>
+                        <p style="color:#888; font-size:0.85rem; max-width:420px; margin:0 auto 28px;">Nossa equipe vai analisar a disponibilidade e entrar em contato pelo WhatsApp para confirmar o horário. 😊</p>
+                        <button onclick="novoAgendamento()" style="background:transparent; border:1px solid #C9A96E55; color:#C9A96E; border-radius:8px; padding:10px 24px; font-size:0.85rem; cursor:pointer; transition:all .2s;">
+                            <i class="fas fa-plus" style="margin-right:6px"></i> Fazer outro agendamento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIVISOR DOURADO -->
+        <div class="section-divider-gold">
+            <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+                <path d="M0,20 C240,35 480,5 720,20 C960,35 1200,5 1440,20" fill="none" stroke="url(#goldWaveGradient)" stroke-width="2"/>
+            </svg>
+        </div>
+
+        <!-- CONTATO -->
+        <section id="contato" class="section-contato">
+            <div class="container">
+                <div class="text-center mb-5" data-aos="fade-up">
+                    <p class="section-label">Venha nos visitar</p>
+                    <h2 class="section-title">Fale Conosco</h2>
+                </div>
+                <div class="row g-5 align-items-start">
+                    <div class="col-md-5" data-aos="fade-right">
+                        <div class="contato-info">
+
+                            <div class="contato-item">
+                                <div class="contato-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <div>
+                                    <h5>Endereço</h5>
+                                    <p>Rua 36 Sul 16, Loja 05 - Ed. Acqua Marine<br>
+                                        Águas Claras, Brasília - DF, 71931-360</p>
+                                </div>
+                            </div>
+
+                            <div class="contato-item">
+                                <div class="contato-icon"><i class="fab fa-instagram"></i></div>
+                                <div>
+                                    <h5>Redes Sociais</h5>
+                                    <a href="https://instagram.com/cantinhodobanhodf" target="_blank" class="social-link">
+                                        <i class="fab fa-instagram"></i> @cantinhodobanhodf
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="contato-item">
+                                <div class="contato-icon"><i class="fab fa-whatsapp"></i></div>
+                                <div>
+                                    <h5>WhatsApp</h5>
+                                    <a href="https://wa.me/5561998735296" target="_blank" class="btn-whatsapp">
+                                        <i class="fab fa-whatsapp"></i> (61) 99873-5296 — Agende seu horário
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="contato-item">
+                                <div class="contato-icon"><i class="fas fa-clock"></i></div>
+                                <div>
+                                    <h5>Horário de Funcionamento</h5>
+                                    <p id="horario-dinamico" style="line-height: 1.6; font-size: 0.95rem;">
+                                        <i class="fas fa-spinner fa-spin" style="color:#C9A96E;"></i> Carregando...
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-7" data-aos="fade-left" data-aos-delay="150">
+                        <div class="mapa-wrapper">
+                            <p class="section-label mb-3"><i class="fas fa-map-pin me-2"></i>Como chegar</p>
+                            <div class="ratio ratio-4x3">
+                                <iframe
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1223.2493525552275!2d-48.03910495482226!3d-15.837038308991763!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x935a326012396ee5%3A0x93afc04ad1eda050!2sCantinho%20do%20Banho%20Pet%20Shop!5e0!3m2!1spt-BR!2sbr!4v1702665679206!5m2!1spt-BR!2sbr"
+                                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy">
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-col footer-col-brand">
+                        <div class="footer-brand-row">
+                            <img src="imagens/logo-icon.png" alt="Cantinho do Banho" class="footer-logo-img">
+                            <span class="footer-brand">Cantinho do Banho</span>
+                        </div>
+                        <p class="footer-tagline">Banho e tosa com hora marcada, cuidado de verdade e um cantinho só para o seu pet.</p>
+                    </div>
+                    <div class="footer-col">
+                        <h5 class="footer-col-title">Atalhos</h5>
+                        <ul class="footer-links">
+                            <li><a href="#sobre">Quem Somos</a></li>
+                            <li><a href="#servicos">Serviços</a></li>
+                            <li><a href="#avaliacoes">Avaliações</a></li>
+                            <li><a href="#agendamento">Agendamento</a></li>
+                            <li><a href="#contato">Contato</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h5 class="footer-col-title">Contato</h5>
+                        <ul class="footer-links">
+                            <li>Rua 36 Sul 16, Loja 05 - Ed. Acqua Marine, Águas Claras, Brasília - DF, 71931-360</li>
+                            <li><a href="https://wa.me/5561998735296" target="_blank">(61) 99873-5296</a></li>
+                            <li><a href="https://instagram.com/cantinhodobanhodf" target="_blank">@cantinhodobanhodf</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h5 class="footer-col-title">Equipe</h5>
+                        <ul class="footer-links">
+                            <li><a class="nav-admin" href="dashboard/login.html">Acesso Admin</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-divider"></div>
+                <p class="footer-copy">© <span id="anoAtual"></span> Cantinho do Banho — Todos os direitos reservados</p>
+                <p class="footer-credit">Desenvolvido por <strong>Compila Dev</strong></p>
+            </div>
+        </footer>
+
+        <!-- SCRIPTS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+        <script>
+                            window.horariosLoja = [];
+
+                            AOS.init({duration: 900, once: true, easing: 'ease-out-quart', offset: 60});
+
+                            document.addEventListener("DOMContentLoaded", () => {
+                                window.addEventListener('scroll', () => {
+                                    const navbar = document.querySelector('.navbar');
+                                    if (navbar)
+                                        navbar.classList.toggle('scrolled', window.scrollY > 50);
+                                    const waFloat = document.querySelector('.whatsapp-float');
+                                    if (waFloat)
+                                        waFloat.classList.toggle('visible', window.scrollY > 300);
+                                });
+
+                                document.querySelectorAll('.navbar .nav-link').forEach(link => {
+                                    link.addEventListener('click', () => {
+                                        const navbarCollapse = document.querySelector('.navbar-collapse');
+                                        if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+                                            bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
+                                        }
+                                    });
+                                });
+
+                                const inputData = document.getElementById('data');
+                                if (inputData) {
+                                    // Usa a data local (não UTC) para não bloquear "hoje" no fim do dia
+                                    const agoraSite = new Date();
+                                    const hoje = `${agoraSite.getFullYear()}-${String(agoraSite.getMonth() + 1).padStart(2, '0')}-${String(agoraSite.getDate()).padStart(2, '0')}`;
+                                    inputData.setAttribute('min', hoje);
+                                }
+
+                            });
+
+                            function aplicarRegrasNoFormulario() {
+                                const inputData = document.getElementById('data');
+                                const inputHora = document.getElementById('hora');
+
+                                if (!inputData || !inputHora || window.horariosLoja.length === 0)
+                                    return;
+
+                                inputHora.disabled = true;
+
+                                inputData.addEventListener('change', function () {
+                                    if (!this.value) {
+                                        inputHora.disabled = true;
+                                        inputHora.value = '';
+                                        return;
+                                    }
+
+                                    const dataEscolhida = new Date(this.value + "T00:00:00");
+                                    const diaSemana = dataEscolhida.getDay();
+
+                                    const regraDoDia = window.horariosLoja.find(h => h.diaDaSemana === diaSemana);
+
+                                    if (regraDoDia && !regraDoDia.aberto) {
+                                        exibirMensagem(`Desculpe, nós estamos fechados aos ${regraDoDia.nomeDia}s. Por favor, escolha outra data.`, 'info');
+                                        this.value = ''; // Limpa a data errada
+                                        inputHora.value = '';
+                                        inputHora.disabled = true;
+                                        return;
+                                    }
+
+                                    inputHora.disabled = false;
+                                    inputHora.min = regraDoDia.horaAbertura;
+                                    inputHora.max = regraDoDia.horaFechamento;
+                                    inputHora.title = `Nosso horário hoje é das ${regraDoDia.horaAbertura} às ${regraDoDia.horaFechamento}`;
+                                });
+
+                                inputHora.addEventListener('change', function () {
+                                    if (!this.value || !inputData.value)
+                                        return;
+
+                                    const dataEscolhida = new Date(inputData.value + "T00:00:00");
+                                    const regraDoDia = window.horariosLoja.find(h => h.diaDaSemana === dataEscolhida.getDay());
+
+                                    if (regraDoDia) {
+                                        if (this.value < regraDoDia.horaAbertura || this.value > regraDoDia.horaFechamento) {
+                                            exibirMensagem(`Para este dia, atendemos apenas entre ${regraDoDia.horaAbertura} e ${regraDoDia.horaFechamento}. Por favor, ajuste o horário.`, 'info');
+                                            this.value = ''; // Limpa a hora errada
+                                        }
+                                    }
+                                });
+                            }
+                            window.exibirMensagem = function (mensagem, tipo = 'info') {
+                                const anterior = document.querySelector('.custom-alert-overlay');
+                                if (anterior)
+                                    anterior.remove();
+
+                                const overlay = document.createElement('div');
+                                overlay.className = 'custom-alert-overlay';
+
+                                const icones = {
+                                    success: 'fa-check-circle',
+                                    error: 'fa-exclamation-triangle',
+                                    info: 'fa-info-circle'
+                                };
+
+                                overlay.innerHTML = `
+        <div class="custom-alert-box">
+            <div class="custom-alert-icon">
+                <i class="fas ${icones[tipo] || icones.info}"></i>
+            </div>
+            <div class="custom-alert-text">${mensagem}</div>
+            <button class="custom-alert-btn">OK</button>
+        </div>
+    `;
+
+                                document.body.appendChild(overlay);
+
+                                // Animação de entrada
+                                setTimeout(() => overlay.classList.add('active'), 10);
+
+                                const fechar = () => {
+                                    overlay.classList.remove('active');
+                                    setTimeout(() => overlay.remove(), 300);
+                                };
+
+                                overlay.querySelector('.custom-alert-btn').onclick = fechar;
+                                overlay.onclick = (e) => {
+                                    if (e.target === overlay)
+                                        fechar();
+                                };
+                            };
+                            document.getElementById('anoAtual').textContent = new Date().getFullYear();
+        </script>
+
+        <script src="js/agendamento.js"></script>
+    </body>
+    <script>
+    function mostrarAvisoAgendamento(mensagem) {
+        const avisoExistente = document.getElementById("aviso-agendamento");
+        if (avisoExistente) {
+            avisoExistente.remove();
+        }
+
+        const overlay = document.createElement("div");
+        overlay.id = "aviso-agendamento";
+        overlay.className = "custom-alert-overlay";
+        overlay.innerHTML = `
+            <div class="custom-alert-box">
+                <div class="custom-alert-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <div class="custom-alert-text">${mensagem}</div>
+                <button type="button" class="custom-alert-btn" onclick="fecharAvisoAgendamento()">
+                    Entendi
+                </button>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        setTimeout(() => {
+            overlay.classList.add("active");
+        }, 10);
+    }
+
+    function fecharAvisoAgendamento() {
+        const overlay = document.getElementById("aviso-agendamento");
+        if (overlay) {
+            overlay.remove();
+        }
+    }
+
+    function validarDataAgendamento(input) {
+        if (!input || !input.value) return true;
+
+        const partes = input.value.split("-");
+        const ano = Number(partes[0]);
+        const mes = Number(partes[1]);
+        const dia = Number(partes[2]);
+
+        const dataSelecionada = new Date(ano, mes - 1, dia);
+        const diaSemana = dataSelecionada.getDay();
+
+        if (diaSemana === 6) {
+            mostrarAvisoAgendamento("Aos sábados não realizamos agendamentos. O atendimento é por ordem de chegada.");
+            input.value = "";
+            return false;
+        }
+
+        if (diaSemana === 0) {
+            mostrarAvisoAgendamento("Não funcionamos aos domingos. Nosso funcionamento é de segunda a sábado.");
+            input.value = "";
+            return false;
+        }
+
+        return true;
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const campoData = document.getElementById("data");
+        const formulario = campoData ? campoData.closest("form") : null;
+
+        if (formulario) {
+            formulario.addEventListener("submit", function (event) {
+                if (!validarDataAgendamento(campoData)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }, true);
+        }
+    });
+</script>
+</html>
