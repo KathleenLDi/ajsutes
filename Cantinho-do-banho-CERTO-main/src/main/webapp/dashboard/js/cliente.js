@@ -2264,6 +2264,36 @@ function construirDetalhePacoteHistoricoPdf(pac) {
     return html;
 }
 
+// Lista resumida de serviços avulsos: data, pet, serviço e valor.
+function construirListaAvulsosResumoPdf(lista, incluirPet) {
+    if (!lista || lista.length === 0)
+        return `<p style="color:#6c6252;font-size:12px;padding:8px 0 12px;">Nenhum serviço avulso realizado.</p>`;
+
+    let html = `<table><thead><tr><th style="width:80px;">Data</th>${incluirPet ? '<th>Pet</th>' : ''}<th>Serviço</th><th style="text-align:right;">Valor</th></tr></thead><tbody>`;
+    lista.forEach(a => {
+        html += `<tr><td>${formatarDataPdf(a.data)}</td>${incluirPet ? `<td>${a.pet || '-'}</td>` : ''}<td><strong>${a.servico}</strong></td><td style="text-align:right;">R$ ${Number(a.valor || 0).toFixed(2).replace('.', ',')}</td></tr>`;
+    });
+    return html + `</tbody></table>`;
+}
+
+// Lista resumida de pacotes: nome, pet, serviços inclusos, data e sessões usadas.
+function construirListaPacotesResumoPdf(lista, incluirPet, aberto) {
+    if (!lista || lista.length === 0)
+        return `<p style="color:#6c6252;font-size:12px;padding:8px 0 12px;">${aberto ? 'Nenhum pacote em aberto.' : 'Nenhum pacote finalizado.'}</p>`;
+
+    let html = `<table><thead><tr><th>Pacote</th>${incluirPet ? '<th>Pet</th>' : ''}<th>Serviços</th><th style="width:80px;">Assinado</th><th style="text-align:center;">Sessões</th></tr></thead><tbody>`;
+    lista.forEach(pac => {
+        const total = pac.sessoesTotais ?? 0;
+        const restantes = pac.sessoesRestantes ?? 0;
+        const servicos = (pac.servicos || []).map(sv => sv.servicoNome).filter(Boolean).join(', ') || '-';
+        const sessoes = aberto
+            ? `${total - restantes} de ${total}<br><span style="font-size:10px;color:#7a5a00;">faltam ${restantes}</span>`
+            : `${total} de ${total}`;
+        html += `<tr><td><strong>${pac.pacoteNome || 'Pacote'}</strong></td>${incluirPet ? `<td>${pac.petNome || '-'}</td>` : ''}<td>${servicos}</td><td>${formatarDataPdf(pac.dataAssinatura)}</td><td style="text-align:center;">${sessoes}</td></tr>`;
+    });
+    return html + `</tbody></table>`;
+}
+
 function gerarPdfHistoricoCliente(id, tipo, petNome) {
     const cliente = listaClientes.find(c => c.id === id);
     if (!cliente) {
@@ -2289,7 +2319,15 @@ function gerarPdfHistoricoCliente(id, tipo, petNome) {
         .filter(r => !r.isPacote && (!petLower || (r.pet || '').toLowerCase() === petLower)).reverse();
 
     let body = `<div class="ph"><div class="pt">🐾 Cantinho do Banho</div><div class="ps">${titulos[tipo]} · Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>`;
-    if (petNome) {
+    if (tipo === 'geral') {
+        // Histórico geral: cabeçalho enxuto — só cliente, pet(s) e telefone
+        const nomesPets = petNome || (cliente.pets || []).map(x => x.nome).filter(Boolean).join(', ') || '—';
+        body += `<div class="g3">
+        <div class="bx"><span class="v" style="font-size:14px">${cliente.nome || '-'}</span><span class="l">Cliente</span></div>
+        <div class="bx"><span class="v" style="font-size:14px">🐾 ${nomesPets}</span><span class="l">Pet</span></div>
+        <div class="bx"><span class="v" style="font-size:14px">${cliente.telefone || '—'}</span><span class="l">Telefone</span></div>
+    </div>`;
+    } else if (petNome) {
         const pet = (cliente.pets || []).find(x => (x.nome || '').toLowerCase() === petLower) || {};
         body += `<div class="g3">
         <div class="bx"><span class="v" style="font-size:14px">🐾 ${petNome}</span><span class="l">Pet${pet.raca ? ' · ' + pet.raca : ''}</span></div>
@@ -2318,9 +2356,13 @@ function gerarPdfHistoricoCliente(id, tipo, petNome) {
     } else if (tipo === 'avulsos') {
         body += secAvulsos();
     } else {
-        body += secPacotes('Pacotes em Aberto', abertos, 'Nenhum pacote em aberto.');
-        body += secPacotes('Pacotes Finalizados', finalizados, 'Nenhum pacote finalizado.');
-        body += secAvulsos();
+        // Histórico geral: três listas simples, sem detalhamento sessão a sessão
+        body += `<div class="sec" style="color:#1a3a8a;">Serviços Avulsos (${avulsos.length})</div>`;
+        body += construirListaAvulsosResumoPdf(avulsos, !petNome);
+        body += `<div class="sec">Pacotes Finalizados (${finalizados.length})</div>`;
+        body += construirListaPacotesResumoPdf(finalizados, !petNome, false);
+        body += `<div class="sec">Pacotes em Aberto (${abertos.length})</div>`;
+        body += construirListaPacotesResumoPdf(abertos, !petNome, true);
     }
 
     pdfWin(titulos[tipo] + ' — ' + (petNome || cliente.nome), body);
