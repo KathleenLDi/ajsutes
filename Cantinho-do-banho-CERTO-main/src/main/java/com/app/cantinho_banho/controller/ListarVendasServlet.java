@@ -32,13 +32,13 @@ public class ListarVendasServlet extends HttpServlet {
                 VendaPacote v = vendas.get(i);
                 json.append("{");
                 json.append("\"id\":").append(v.getId()).append(",");
-                json.append("\"clienteNome\":\"").append(v.getCliente().getNome()).append("\",");
+                json.append("\"clienteNome\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(v.getCliente() != null ? v.getCliente().getNome() : "")).append("\",");
                 json.append("\"petId\":").append(v.getPet() != null ? v.getPet().getId() : null).append(",");
-                json.append("\"petNome\":\"").append(v.getPet() != null ? v.getPet().getNome() : "").append("\",");
-                json.append("\"pacoteNome\":\"").append(v.getPacote().getNome()).append("\",");
+                json.append("\"petNome\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(v.getPet() != null ? v.getPet().getNome() : "")).append("\",");
+                json.append("\"pacoteNome\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(v.getPacote() != null ? v.getPacote().getNome() : "")).append("\",");
                 json.append("\"valorPago\":").append(v.getValorPago()).append(",");
-                json.append("\"formaPagamento\":\"").append(v.getFormaPagamento()).append("\",");
-                json.append("\"dataVenda\":\"").append(v.getDataVenda().toString()).append("\",");
+                json.append("\"formaPagamento\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(v.getFormaPagamento())).append("\",");
+                json.append("\"dataVenda\":\"").append(v.getDataVenda() != null ? v.getDataVenda().toString() : "").append("\",");
                 json.append("\"sessoesRestantes\":").append(v.getSessoesRestantesTotal()).append(",");
 
                 json.append("\"servicos\":[");
@@ -47,7 +47,7 @@ public class ListarVendasServlet extends HttpServlet {
                     VendaPacoteServico saldo = saldos.get(s);
                     json.append("{");
                     json.append("\"servicoId\":").append(saldo.getServico() != null ? saldo.getServico().getId() : null).append(",");
-                    json.append("\"servicoNome\":\"").append(saldo.getServico() != null ? saldo.getServico().getNome() : "").append("\",");
+                    json.append("\"servicoNome\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(saldo.getServico() != null ? saldo.getServico().getNome() : "")).append("\",");
                     json.append("\"sessoesTotais\":").append(saldo.getSessoesTotais()).append(",");
                     json.append("\"sessoesRestantes\":").append(saldo.getSessoesRestantes());
                     json.append("}");

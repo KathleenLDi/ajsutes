@@ -24,6 +24,12 @@ public class AtualizarPacoteServlet extends HttpServlet {
         try {
             Long id = Long.parseLong(req.getParameter("id"));
             String nome = req.getParameter("nome");
+            if (nome == null || nome.trim().isEmpty()) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                resp.setContentType("text/plain;charset=UTF-8");
+                resp.getWriter().write("O Nome do pacote é obrigatório.");
+                return;
+            }
             if (Function.isInicioBarraInvertida(nome)) {
                 resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 resp.setContentType("text/plain;charset=UTF-8");
@@ -32,7 +38,7 @@ public class AtualizarPacoteServlet extends HttpServlet {
             }
 
             int validade = Integer.parseInt(req.getParameter("validade"));
-            Double valor = Double.parseDouble(req.getParameter("valor"));
+            Double valor = Function.parseDecimal(req.getParameter("valor"));
             String itensJson = req.getParameter("itens");
 
             List<PacoteServico> itens = CadastrarPacoteServlet.montarItens(itensJson);

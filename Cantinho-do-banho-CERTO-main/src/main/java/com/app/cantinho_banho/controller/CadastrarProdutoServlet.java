@@ -25,10 +25,16 @@ public class CadastrarProdutoServlet extends HttpServlet {
 
         try {
             String nome = request.getParameter("nome");
+            if (nome == null || nome.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("O Nome do produto é obrigatório.");
+                return;
+            }
             if (Function.isInicioBarraInvertida(nome)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
-                response.getWriter().write(" O Nome não pode iniciar com barra invertida.");
+                response.getWriter().write("O Nome não pode iniciar com barra invertida.");
                 return;
             }
 
@@ -38,11 +44,11 @@ public class CadastrarProdutoServlet extends HttpServlet {
             String qtdMinimaStr = request.getParameter("qtdMinima");
 
             Produto produto = new Produto();
-            produto.setNome(nome);
+            produto.setNome(nome.trim());
 
             produto.setCodigo_barras("SEM_CODIGO");
 
-            produto.setPreco_vendas(precoVendasStr != null && !precoVendasStr.isEmpty() ? Double.parseDouble(precoVendasStr) : 0.0);
+            produto.setPreco_vendas(precoVendasStr != null && !precoVendasStr.trim().isEmpty() ? Function.parseDecimal(precoVendasStr) : 0.0);
 
             if (fornecedorIdStr != null && !fornecedorIdStr.isEmpty()) {
                 FornecedorDAO fornecedorDAO = new FornecedorDAO();
@@ -73,7 +79,7 @@ public class CadastrarProdutoServlet extends HttpServlet {
                 despesaInicial.setDescricao("Estoque Inicial: " + quantidadeEstoque + "x " + produto.getNome());
 
                 try {
-                    despesaInicial.setValor(Double.parseDouble(custoStr));
+                    despesaInicial.setValor(Function.parseDecimal(custoStr));
                 } catch (NumberFormatException ex) {
                     despesaInicial.setValor(0.0);
                 }
@@ -92,6 +98,10 @@ public class CadastrarProdutoServlet extends HttpServlet {
 
             com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosProduto();
 
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Valor ou quantidade numérica inválida.");
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("Erro ao cadastrar: " + e.getMessage());

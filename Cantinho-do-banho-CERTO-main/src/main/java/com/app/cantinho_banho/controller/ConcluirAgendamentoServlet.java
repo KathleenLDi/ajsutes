@@ -55,7 +55,10 @@ public class ConcluirAgendamentoServlet extends HttpServlet {
                 a.setStatus(novoStatus);
 
                 if (strValor != null && !strValor.trim().isEmpty()) {
-                    String valorLimpo = strValor.replace("R$", "").replace(".", "").replace(",", ".").trim();
+                    String valorLimpo = strValor.replace("R$", "").trim();
+                    if (valorLimpo.contains(",")) {
+                        valorLimpo = valorLimpo.replace(".", "").replace(",", ".");
+                    }
                     a.setValor(Double.parseDouble(valorLimpo));
                 }
 

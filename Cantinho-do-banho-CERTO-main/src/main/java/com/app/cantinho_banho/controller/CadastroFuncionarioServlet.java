@@ -62,7 +62,7 @@ public class CadastroFuncionarioServlet extends HttpServlet {
                 camposFaltando.add("Senha");
             }
 
-            if (perfil.equals("Funcionario")) {
+            if ("Funcionario".equals(perfil)) {
                 if (funcao == null || funcao.trim().isEmpty()) {
                     camposFaltando.add("Função");
                 }
@@ -109,7 +109,7 @@ public class CadastroFuncionarioServlet extends HttpServlet {
             func.setFuncao(funcao);
 
             if (salario != null && !salario.trim().isEmpty()) {
-                func.setSalario(Double.parseDouble(salario));
+                func.setSalario(Function.parseDecimal(salario));
             } else {
                 func.setSalario(0.0);
             }
@@ -170,8 +170,13 @@ public class CadastroFuncionarioServlet extends HttpServlet {
             String jsonResponse = "{\"matricula\": \"" + func.getMatricula() + "\"}";
             response.getWriter().write(jsonResponse);
 
-        } catch (IOException | NumberFormatException e) {
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Valor de salário inválido.");
+        } catch (IOException e) {
             System.err.println("ERRO: " + e);
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
 }

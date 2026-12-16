@@ -62,7 +62,7 @@ public class Funcionario implements Serializable {
     }
 
     public void setSalario(Double salario) {
-        this.salario = salario;
+        this.salario = salario != null ? salario : 0.0;
     }
 
     public Usuario getUsuario() {

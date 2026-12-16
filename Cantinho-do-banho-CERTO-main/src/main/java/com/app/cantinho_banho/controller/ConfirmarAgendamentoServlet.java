@@ -16,6 +16,9 @@ public class ConfirmarAgendamentoServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json;charset=UTF-8");
         try {
             Long id = Long.parseLong(request.getParameter("id"));
             String novaData = request.getParameter("data");
@@ -56,7 +59,13 @@ public class ConfirmarAgendamentoServlet extends HttpServlet {
                         dataFormatada,
                         horaFormatada);
 
-                String linkWhatsApp = "https://api.whatsapp.com/send?phone=" + agendamento.getDono().getTelefone()
+                String telefoneLimpo = agendamento.getDono() != null && agendamento.getDono().getTelefone() != null
+                        ? agendamento.getDono().getTelefone().replaceAll("\\D", "")
+                        : "";
+                if (!telefoneLimpo.isEmpty() && !telefoneLimpo.startsWith("55") && telefoneLimpo.length() <= 11) {
+                    telefoneLimpo = "55" + telefoneLimpo;
+                }
+                String linkWhatsApp = "https://api.whatsapp.com/send?phone=" + telefoneLimpo
                         + "&text=" + java.net.URLEncoder.encode(mensagem, "UTF-8");
 
                 response.getWriter().write("{\"status\":\"success\", \"linkWhatsApp\":\"" + linkWhatsApp + "\"}");

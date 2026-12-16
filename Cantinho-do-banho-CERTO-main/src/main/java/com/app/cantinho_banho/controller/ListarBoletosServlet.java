@@ -30,10 +30,10 @@ public class ListarBoletosServlet extends HttpServlet {
             for (int i = 0; i < boletos.size(); i++) {
                 Boleto b = boletos.get(i);
                 
-                String linha = b.getLinhaDigitavel() != null ? b.getLinhaDigitavel() : "";
-                String desc = b.getDescricao() != null ? b.getDescricao() : "Boleto";
-                String vencimento = b.getDataVencimento() != null ? b.getDataVencimento() : "";
-                String status = b.getStatus() != null ? b.getStatus() : "Pendente";
+                String linha = com.app.cantinho_banho.resources.Function.escapeJson(b.getLinhaDigitavel());
+                String desc = com.app.cantinho_banho.resources.Function.escapeJson(b.getDescricao() != null ? b.getDescricao() : "Boleto");
+                String vencimento = com.app.cantinho_banho.resources.Function.escapeJson(b.getDataVencimento());
+                String status = com.app.cantinho_banho.resources.Function.escapeJson(b.getStatus() != null ? b.getStatus() : "Pendente");
                 Double valor = b.getValor() != null ? b.getValor() : 0.0;
                 String grupo = b.getGrupoRecorrencia();
 
@@ -44,7 +44,7 @@ public class ListarBoletosServlet extends HttpServlet {
                     .append("\"dataVencimento\": \"").append(vencimento).append("\", ")
                     .append("\"linhaDigitavel\": \"").append(linha).append("\", ")
                     .append("\"status\": \"").append(status).append("\", ")
-                    .append("\"grupoRecorrencia\": ").append(grupo != null ? "\"" + grupo + "\"" : "null").append(", ")
+                    .append("\"grupoRecorrencia\": ").append(grupo != null ? "\"" + com.app.cantinho_banho.resources.Function.escapeJson(grupo) + "\"" : "null").append(", ")
                     .append("\"parcela\": ").append(b.getParcela() != null ? b.getParcela() : "null").append(", ")
                     .append("\"totalParcelas\": ").append(b.getTotalParcelas() != null ? b.getTotalParcelas() : "null")
                     .append("}");

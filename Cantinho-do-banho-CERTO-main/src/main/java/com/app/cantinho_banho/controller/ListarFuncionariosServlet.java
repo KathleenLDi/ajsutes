@@ -51,15 +51,15 @@ public class ListarFuncionariosServlet extends HttpServlet {
 
                 json.append("{")
                         .append("\"id\":").append(idFuncionario).append(",")
-                        .append("\"nome\":\"").append(nome).append("\",")
-                        .append("\"email\":\"").append(email).append("\",")
-                        .append("\"cpf\":\"").append(cpf).append("\",")
-                        .append("\"rg\":\"").append(rg).append("\",")
-                        .append("\"perfil\":\"").append(perfil).append("\",")
-                        .append("\"data_criacao\":\"").append(data_criacao).append("\",")
+                        .append("\"nome\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(nome)).append("\",")
+                        .append("\"email\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(email)).append("\",")
+                        .append("\"cpf\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(cpf)).append("\",")
+                        .append("\"rg\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(rg)).append("\",")
+                        .append("\"perfil\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(perfil)).append("\",")
+                        .append("\"data_criacao\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(data_criacao)).append("\",")
                         .append("\"conta_ativa\":\"").append(conta_ativa).append("\",")
-                        .append("\"matricula\":\"").append(matricula).append("\",")
-                        .append("\"funcao\":\"").append(funcao).append("\",")
+                        .append("\"matricula\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(matricula)).append("\",")
+                        .append("\"funcao\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(funcao)).append("\",")
                         .append("\"salario\":").append(salario)
                         .append("}");
 

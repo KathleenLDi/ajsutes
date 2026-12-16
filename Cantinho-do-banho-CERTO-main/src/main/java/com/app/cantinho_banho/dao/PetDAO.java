@@ -14,7 +14,9 @@ public class PetDAO {
             em.getTransaction().commit();
             return gerenciado;
         } catch (Exception e) {
-            em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             return null;
         } finally {
             em.close();
@@ -39,6 +41,7 @@ public class PetDAO {
                     Pet.class)
                     .setParameter("pNome", nomePet)
                     .setParameter("pDonoId", idDono)
+                    .setMaxResults(1)
                     .getSingleResult();
         } catch (NoResultException e) {
             // Se o dono não tiver nenhum pet com esse nome, retorna null
@@ -55,6 +58,15 @@ public class PetDAO {
 
             // Remove os agendamentos/histórico deste pet antes, para não violar a FK
             em.createQuery("DELETE FROM Agendamento a WHERE a.pet.id = :pId")
+                    .setParameter("pId", id)
+                    .executeUpdate();
+
+            // Remove saldos e vendas de pacotes vinculados a este pet antes de remover o pet
+            em.createQuery("DELETE FROM VendaPacoteServico s WHERE s.vendaPacote.id IN (SELECT v.id FROM VendaPacote v WHERE v.pet.id = :pId)")
+                    .setParameter("pId", id)
+                    .executeUpdate();
+
+            em.createQuery("DELETE FROM VendaPacote v WHERE v.pet.id = :pId")
                     .setParameter("pId", id)
                     .executeUpdate();
 

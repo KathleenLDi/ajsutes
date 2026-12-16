@@ -92,7 +92,20 @@ function enviarAgendamento(e) {
             })
             .catch(error => {
                 console.error('Erro na requisição:', error);
-                exibirMensagem("Falha ao salvar no MySQL.", 'error');
+                let msg = "Não foi possível salvar o agendamento. Tente novamente.";
+                if (error && error.message) {
+                    try {
+                        const parsed = JSON.parse(error.message);
+                        if (parsed && (parsed.erro || parsed.mensagem)) {
+                            msg = parsed.erro || parsed.mensagem;
+                        }
+                    } catch (_) {
+                        if (error.message.length < 200) {
+                            msg = error.message;
+                        }
+                    }
+                }
+                exibirMensagem(msg, 'error');
             })
             .finally(() => {
                 isEnviandoAgendamento = false;
@@ -109,6 +122,10 @@ function novoAgendamento() {
     document.getElementById('form-agendamento').style.display = 'block';
     document.getElementById('agendamento-sucesso').style.display = 'none';
     document.getElementById('form-agendamento').querySelector('form').reset();
+    const inputHora = document.getElementById('hora');
+    if (inputHora && Array.isArray(window.horariosLoja) && window.horariosLoja.length > 0) {
+        inputHora.disabled = true;
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -176,21 +193,22 @@ async function carregarHorarioDinamico() {
 function conectarWebSocket() {
     const protocolo = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
     const host = window.location.host;
+    const basePath = window.location.pathname.replace(/\/[^/]*$/, '');
 
-    const urlWebSocket = `${protocolo}${host}/ws/notificacoes`;
+    const urlWebSocket = `${protocolo}${host}${basePath}/ws/notificacoes`;
 
     const ws = new WebSocket(urlWebSocket);
 
     ws.onmessage = async function (event) {
         if (event.data === "ATUALIZAR_SERVICO") {
             console.log("Recebido sinal para atualizar serviços...");
-            if (typeof carregarServicosNoSelect() === 'function')
+            if (typeof carregarServicosNoSelect === 'function')
                 await carregarServicosNoSelect();
         }
 
         if (event.data === "ATUALIZAR_HORARIO") {
             console.log("Recebido sinal para atualizar horários...");
-            if (typeof carregarHorarioDinamico() === 'function')
+            if (typeof carregarHorarioDinamico === 'function')
                 await carregarHorarioDinamico();
         }
     };

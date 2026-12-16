@@ -17,77 +17,78 @@
         <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet"/>
         <!-- Estilos -->
         <link rel="stylesheet" href="style.css"/>
-        <style>html {
+        <style>
+            html {
                 scroll-behavior: smooth;
                 overflow-x: hidden;
+            }
 
-                .custom-alert-overlay {
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    height: 100%;
-                    background: rgba(0, 0, 0, 0.85);
-                    backdrop-filter: blur(8px);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    z-index: 9999;
-                    opacity: 0;
-                    transition: var(--trans);
-                }
+            .custom-alert-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.85);
+                backdrop-filter: blur(8px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                opacity: 0;
+                transition: var(--transicao);
+            }
 
-                .custom-alert-box {
-                    background: var(--preto-card);
-                    border: 1px solid var(--borda-forte);
-                    border-radius: var(--radius);
-                    padding: 30px;
-                    max-width: 400px;
-                    width: 90%;
-                    text-align: center;
-                    box-shadow: var(--sombra-dourada);
-                    transform: translateY(-20px);
-                    transition: var(--trans);
-                }
+            .custom-alert-box {
+                background: var(--preto-card);
+                border: 1px solid var(--borda-forte);
+                border-radius: var(--radius);
+                padding: 30px;
+                max-width: 400px;
+                width: 90%;
+                text-align: center;
+                box-shadow: var(--sombra-dourada);
+                transform: translateY(-20px);
+                transition: var(--transicao);
+            }
 
-                .custom-alert-overlay.active {
-                    opacity: 1;
-                }
-                .custom-alert-overlay.active .custom-alert-box {
-                    transform: translateY(0);
-                }
+            .custom-alert-overlay.active {
+                opacity: 1;
+            }
+            .custom-alert-overlay.active .custom-alert-box {
+                transform: translateY(0);
+            }
 
-                .custom-alert-icon {
-                    font-size: 3rem;
-                    color: var(--dourado);
-                    margin-bottom: 20px;
-                }
+            .custom-alert-icon {
+                font-size: 3rem;
+                color: var(--dourado);
+                margin-bottom: 20px;
+            }
 
-                .custom-alert-text {
-                    font-family: 'Cormorant Garamond', serif;
-                    color: var(--texto);
-                    font-size: 1.2rem;
-                    margin-bottom: 25px;
-                }
+            .custom-alert-text {
+                font-family: 'Cormorant Garamond', serif;
+                color: var(--texto);
+                font-size: 1.2rem;
+                margin-bottom: 25px;
+            }
 
-                .custom-alert-btn {
-                    background: var(--dourado);
-                    color: var(--preto);
-                    border: none;
-                    padding: 10px 30px;
-                    border-radius: var(--radius-sm);
-                    font-family: 'Cinzel', serif;
-                    font-weight: bold;
-                    cursor: pointer;
-                    transition: var(--trans);
-                }
+            .custom-alert-btn {
+                background: var(--dourado);
+                color: var(--preto);
+                border: none;
+                padding: 10px 30px;
+                border-radius: var(--radius-sm);
+                font-family: 'Cinzel', serif;
+                font-weight: bold;
+                cursor: pointer;
+                transition: var(--transicao);
+            }
 
-                .custom-alert-btn:hover {
-                    background: var(--dourado-claro);
-                    transform: scale(1.05);
-                }
-
-            }</style>
+            .custom-alert-btn:hover {
+                background: var(--dourado-claro);
+                transform: scale(1.05);
+            }
+        </style>
     </head>
     <body>
 
@@ -365,22 +366,22 @@
                         </div>
 
                     </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#petCarousel" data-bs-slide="prev" aria-label="Foto anterior">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#petCarousel" data-bs-slide="next" aria-label="Próxima foto">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    </button>
                 </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#petCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon"></span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#petCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon"></span>
-                </button>
-                <div class="carousel-indicators-custom">
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="0" class="active"></button>
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="1"></button>
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="2"></button>
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="3"></button>
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="4"></button>
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="5"></button>
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="6"></button>
-                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="7"></button>
+                <div class="carousel-indicators-custom" role="tablist" aria-label="Indicadores da galeria">
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Foto 1"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="1" aria-label="Foto 2"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="2" aria-label="Foto 3"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="3" aria-label="Foto 4"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="4" aria-label="Foto 5"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="5" aria-label="Foto 6"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="6" aria-label="Foto 7"></button>
+                    <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="7" aria-label="Foto 8"></button>
                 </div>
             </div>
         </section>
@@ -613,7 +614,9 @@
                     rt = setTimeout(layout, 120);
                 });
                 if (window.ResizeObserver) {                        // 1ª medição com largura real
-                    new ResizeObserver(function () { layout(); }).observe(wrapper);
+                    new ResizeObserver(function () {
+                        requestAnimationFrame(layout);
+                    }).observe(wrapper);
                 } else {
                     layout();
                 }
@@ -838,7 +841,13 @@
                     <div class="footer-col">
                         <h5 class="footer-col-title">Equipe</h5>
                         <ul class="footer-links">
-                            <li><a class="nav-admin" href="dashboard/login.html">Acesso Admin</a></li>
+                            <li>
+                                <a class="nav-admin" href="dashboard/login.html">
+                                    <i class="fas fa-user-shield"></i>
+                                    <span>Acesso Admin</span>
+                                    <i class="fas fa-arrow-right nav-admin-arrow"></i>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -883,6 +892,33 @@
                                     inputData.setAttribute('min', hoje);
                                 }
 
+                                // Sincroniza os indicadores customizados com o carrossel "Nossos Clientes"
+                                const petCarouselEl = document.getElementById('petCarousel');
+                                if (petCarouselEl) {
+                                    const petIndicators = document.querySelectorAll('.carousel-indicators-custom button');
+                                    const syncPetIndicators = (activeIndex) => {
+                                        petIndicators.forEach((btn, idx) => {
+                                            const isActive = idx === activeIndex;
+                                            btn.classList.toggle('active', isActive);
+                                            if (isActive) {
+                                                btn.setAttribute('aria-current', 'true');
+                                            } else {
+                                                btn.removeAttribute('aria-current');
+                                            }
+                                        });
+                                    };
+                                    petCarouselEl.addEventListener('slide.bs.carousel', (event) => {
+                                        if (typeof event.to === 'number') {
+                                            syncPetIndicators(event.to);
+                                        }
+                                    });
+                                    petCarouselEl.addEventListener('slid.bs.carousel', (event) => {
+                                        if (typeof event.to === 'number') {
+                                            syncPetIndicators(event.to);
+                                        }
+                                    });
+                                }
+
                             });
 
                             function aplicarRegrasNoFormulario() {
@@ -892,7 +928,13 @@
                                 if (!inputData || !inputHora || window.horariosLoja.length === 0)
                                     return;
 
-                                inputHora.disabled = true;
+                                if (!inputData.value) {
+                                    inputHora.disabled = true;
+                                }
+
+                                if (inputData.dataset.regrasAplicadas === '1')
+                                    return;
+                                inputData.dataset.regrasAplicadas = '1';
 
                                 inputData.addEventListener('change', function () {
                                     if (!this.value) {
@@ -915,9 +957,11 @@
                                     }
 
                                     inputHora.disabled = false;
-                                    inputHora.min = regraDoDia.horaAbertura;
-                                    inputHora.max = regraDoDia.horaFechamento;
-                                    inputHora.title = `Nosso horário hoje é das ${regraDoDia.horaAbertura} às ${regraDoDia.horaFechamento}`;
+                                    if (regraDoDia) {
+                                        inputHora.min = regraDoDia.horaAbertura || '';
+                                        inputHora.max = regraDoDia.horaFechamento || '';
+                                        inputHora.title = `Nosso horário hoje é das ${regraDoDia.horaAbertura} às ${regraDoDia.horaFechamento}`;
+                                    }
                                 });
 
                                 inputHora.addEventListener('change', function () {
@@ -979,81 +1023,81 @@
         </script>
 
         <script src="js/agendamento.js"></script>
-    </body>
-    <script>
-    function mostrarAvisoAgendamento(mensagem) {
-        const avisoExistente = document.getElementById("aviso-agendamento");
-        if (avisoExistente) {
-            avisoExistente.remove();
-        }
-
-        const overlay = document.createElement("div");
-        overlay.id = "aviso-agendamento";
-        overlay.className = "custom-alert-overlay";
-        overlay.innerHTML = `
-            <div class="custom-alert-box">
-                <div class="custom-alert-icon">
-                    <i class="fas fa-calendar-times"></i>
-                </div>
-                <div class="custom-alert-text">${mensagem}</div>
-                <button type="button" class="custom-alert-btn" onclick="fecharAvisoAgendamento()">
-                    Entendi
-                </button>
-            </div>
-        `;
-
-        document.body.appendChild(overlay);
-
-        setTimeout(() => {
-            overlay.classList.add("active");
-        }, 10);
-    }
-
-    function fecharAvisoAgendamento() {
-        const overlay = document.getElementById("aviso-agendamento");
-        if (overlay) {
-            overlay.remove();
-        }
-    }
-
-    function validarDataAgendamento(input) {
-        if (!input || !input.value) return true;
-
-        const partes = input.value.split("-");
-        const ano = Number(partes[0]);
-        const mes = Number(partes[1]);
-        const dia = Number(partes[2]);
-
-        const dataSelecionada = new Date(ano, mes - 1, dia);
-        const diaSemana = dataSelecionada.getDay();
-
-        if (diaSemana === 6) {
-            mostrarAvisoAgendamento("Aos sábados não realizamos agendamentos. O atendimento é por ordem de chegada.");
-            input.value = "";
-            return false;
-        }
-
-        if (diaSemana === 0) {
-            mostrarAvisoAgendamento("Não funcionamos aos domingos. Nosso funcionamento é de segunda a sábado.");
-            input.value = "";
-            return false;
-        }
-
-        return true;
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-        const campoData = document.getElementById("data");
-        const formulario = campoData ? campoData.closest("form") : null;
-
-        if (formulario) {
-            formulario.addEventListener("submit", function (event) {
-                if (!validarDataAgendamento(campoData)) {
-                    event.preventDefault();
-                    event.stopPropagation();
+        <script>
+            function mostrarAvisoAgendamento(mensagem) {
+                const avisoExistente = document.getElementById("aviso-agendamento");
+                if (avisoExistente) {
+                    avisoExistente.remove();
                 }
-            }, true);
-        }
-    });
-</script>
+
+                const overlay = document.createElement("div");
+                overlay.id = "aviso-agendamento";
+                overlay.className = "custom-alert-overlay";
+                overlay.innerHTML = `
+                    <div class="custom-alert-box">
+                        <div class="custom-alert-icon">
+                            <i class="fas fa-calendar-times"></i>
+                        </div>
+                        <div class="custom-alert-text">${mensagem}</div>
+                        <button type="button" class="custom-alert-btn" onclick="fecharAvisoAgendamento()">
+                            Entendi
+                        </button>
+                    </div>
+                `;
+
+                document.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    overlay.classList.add("active");
+                }, 10);
+            }
+
+            function fecharAvisoAgendamento() {
+                const overlay = document.getElementById("aviso-agendamento");
+                if (overlay) {
+                    overlay.remove();
+                }
+            }
+
+            function validarDataAgendamento(input) {
+                if (!input || !input.value) return true;
+
+                const partes = input.value.split("-");
+                const ano = Number(partes[0]);
+                const mes = Number(partes[1]);
+                const dia = Number(partes[2]);
+
+                const dataSelecionada = new Date(ano, mes - 1, dia);
+                const diaSemana = dataSelecionada.getDay();
+
+                if (diaSemana === 6) {
+                    mostrarAvisoAgendamento("Aos sábados não realizamos agendamentos. O atendimento é por ordem de chegada.");
+                    input.value = "";
+                    return false;
+                }
+
+                if (diaSemana === 0) {
+                    mostrarAvisoAgendamento("Não funcionamos aos domingos. Nosso funcionamento é de segunda a sábado.");
+                    input.value = "";
+                    return false;
+                }
+
+                return true;
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const campoData = document.getElementById("data");
+                const formulario = campoData ? campoData.closest("form") : null;
+
+                if (formulario) {
+                    formulario.addEventListener("submit", function (event) {
+                        if (!validarDataAgendamento(campoData)) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                    }, true);
+                }
+            });
+        </script>
+    </body>
 </html>

@@ -31,7 +31,7 @@ public class ListarVendasManuaisServlet extends HttpServlet {
             for (int i = 0; i < vendas.size(); i++) {
                 Venda v = vendas.get(i);
                 
-                String cliente = v.getClienteNome() != null ? v.getClienteNome().replace("\"", "\\\"") : "Consumidor Final";
+                String cliente = v.getClienteNome() != null ? v.getClienteNome() : "Consumidor Final";
                 Long clienteId = v.getCliente() != null ? v.getCliente().getId() : null;
                 String pet = v.getPetNome() != null ? escapeJson(v.getPetNome()) : "";
                 String data = v.getDataVenda() != null ? v.getDataVenda().toString() : "";
@@ -40,25 +40,32 @@ public class ListarVendasManuaisServlet extends HttpServlet {
                 String formaPag = v.getFormaPagamento() != null ? v.getFormaPagamento() : "Não informada";
 
                 String nomeItem;
-                if (v.getProduto() != null) {
+                if (v.getDescricao() != null && !v.getDescricao().trim().isEmpty()) {
+                    nomeItem = v.getDescricao().trim();
+                } else if (v.getProduto() != null) {
                     nomeItem = v.getProduto().getNome();
-                } else if (v.getDescricao() != null && !v.getDescricao().trim().isEmpty()) {
-                    nomeItem = v.getDescricao();
                 } else {
                     nomeItem = "Produto Excluído";
                 }
-                String descricaoPersonalizada = escapeJson(v.getQuantidade() + "x " + nomeItem);
+                String nomeItemLimpo = nomeItem.replaceFirst("^(?i)(\\d+x\\s+)+", "").trim();
+                if (nomeItemLimpo.isEmpty()) {
+                    nomeItemLimpo = nomeItem;
+                }
+                int qtd = v.getQuantidade() > 0 ? v.getQuantidade() : 1;
+                String descricaoPersonalizada = escapeJson(qtd + "x " + nomeItemLimpo);
                 String tipo = v.getTipo() != null ? v.getTipo() : "PRODUTO";
 
                 json.append("{")
                         .append("\"id\": ").append(v.getId()).append(", ")
                         .append("\"descricao\": \"").append(descricaoPersonalizada).append("\", ")
+                        .append("\"descricaoBase\": \"").append(escapeJson(nomeItemLimpo)).append("\", ")
+                        .append("\"quantidade\": ").append(qtd).append(", ")
                         .append("\"tipo\": \"").append(escapeJson(tipo)).append("\", ")
                         .append("\"clienteId\": ").append(clienteId != null ? clienteId : "null").append(", ")
-                        .append("\"cliente\": \"").append(cliente).append("\", ")
+                        .append("\"cliente\": \"").append(escapeJson(cliente)).append("\", ")
                         .append("\"pet\": \"").append(pet).append("\", ")
                         .append("\"valor\": ").append(valor).append(", ")
-                        .append("\"formaPagamento\": \"").append(formaPag).append("\", ")
+                        .append("\"formaPagamento\": \"").append(escapeJson(formaPag)).append("\", ")
                         .append("\"data\": \"").append(data).append("\", ")
                         .append("\"nfEmitida\": ").append(v.isNfEmitida())
                         .append("}");
@@ -81,9 +88,6 @@ public class ListarVendasManuaisServlet extends HttpServlet {
     }
 
     private String escapeJson(String texto) {
-        if (texto == null) {
-            return "";
-        }
-        return texto.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
+        return com.app.cantinho_banho.resources.Function.escapeJson(texto);
     }
 }

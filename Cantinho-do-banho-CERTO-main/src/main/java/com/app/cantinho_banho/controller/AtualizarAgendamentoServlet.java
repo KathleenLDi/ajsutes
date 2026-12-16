@@ -40,8 +40,8 @@ public class AtualizarAgendamentoServlet extends HttpServlet {
                     return;
                 }
 
-                if (strValor != null && !strValor.isEmpty()) {
-                    a.setValor(Double.parseDouble(strValor));
+                if (strValor != null && !strValor.trim().isEmpty()) {
+                    a.setValor(Function.parseDecimal(strValor));
                 }
                 a.setFormPagamento(formaPag);
                 a.setStatusPagamento(statusPag);
@@ -70,9 +70,9 @@ public class AtualizarAgendamentoServlet extends HttpServlet {
             } else {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             }
-        } catch (NumberFormatException e) {
-            response.setStatus(500);
-            response.getWriter().write("Erro: " + e.getMessage());
+        } catch (NumberFormatException | java.time.format.DateTimeParseException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write("Dados numéricos ou horários inválidos: " + e.getMessage());
         }
     }
 }

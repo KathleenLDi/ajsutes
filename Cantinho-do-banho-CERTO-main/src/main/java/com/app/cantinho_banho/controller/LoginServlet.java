@@ -39,13 +39,13 @@ public class LoginServlet extends HttpServlet {
 
             if (usuario == null) {
                 response.setStatus(401);
-                response.getWriter().write("{\"erro:\": \"E-mail ou senha incorretos.\"}");
+                response.getWriter().write("{\"erro\": \"E-mail ou senha incorretos.\"}");
                 return;
             }
 
             if (!BCrypt.checkpw(senha, usuario.getSenha())) {
                 response.setStatus(401);
-                response.getWriter().write("{\"erro:\": \"E-mail ou senha incorretos.\"}");
+                response.getWriter().write("{\"erro\": \"E-mail ou senha incorretos.\"}");
                 return;
             }
 
@@ -59,7 +59,7 @@ public class LoginServlet extends HttpServlet {
                 response.setStatus(200);
                 String jsonReset = String.format(
                         "{\"mensagem\": \"Troca de senha obrigatória.\", \"requireReset\": true, \"id\": %d, \"email\": \"%s\"}",
-                        usuario.getId(), usuario.getEmail()
+                        usuario.getId(), com.app.cantinho_banho.resources.Function.escapeJson(usuario.getEmail())
                 );
                 response.getWriter().write(jsonReset);
                 return;
@@ -74,7 +74,9 @@ public class LoginServlet extends HttpServlet {
             response.setStatus(200);
             String jsonResposta = String.format(
                     "{\"mensagem\": \"Login realizado com sucesso!\", \"requireReset\": false, \"id\": %d, \"nome\": \"%s\", \"perfil\": \"%s\"}",
-                    usuario.getId(), usuario.getNome(), usuario.getPerfil()
+                    usuario.getId(),
+                    com.app.cantinho_banho.resources.Function.escapeJson(usuario.getNome()),
+                    com.app.cantinho_banho.resources.Function.escapeJson(usuario.getPerfil())
             );
             response.getWriter().write(jsonResposta);
 

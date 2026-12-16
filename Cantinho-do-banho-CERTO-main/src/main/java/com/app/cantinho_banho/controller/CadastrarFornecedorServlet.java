@@ -23,6 +23,12 @@ public class CadastrarFornecedorServlet extends HttpServlet {
             Fornecedor fornecedor = new Fornecedor();
 
             String nomeDigitado = request.getParameter("nome");
+            if (nomeDigitado == null || nomeDigitado.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("O Nome/Razão Social do fornecedor é obrigatório.");
+                return;
+            }
 
             if (Function.isInicioBarraInvertida(nomeDigitado)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

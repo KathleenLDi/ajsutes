@@ -575,7 +575,12 @@ function coletarServicosAvulsosCliente(nomeCliente, clienteId) {
 async function excluirAgendamentoAvulsoCliente(id, descricao, pedirConfirmacao = true) {
     if (!id)
         return false;
-    if (pedirConfirmacao && !confirm(`Tem certeza que deseja excluir o serviço "${descricao}"?`))
+    if (pedirConfirmacao && !(await exibirConfirmacao(`Tem certeza que deseja excluir o serviço "${descricao}"?`, {
+        titulo: 'Excluir Serviço',
+        icone: 'fa-trash-alt',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    })))
         return false;
 
     const params = new URLSearchParams();
@@ -602,7 +607,12 @@ async function limparServicosAvulsosCliente(clienteId, nomeCliente) {
     const servicos = coletarServicosAvulsosCliente(nomeCliente, clienteId);
     if (!servicos.length)
         return;
-    if (!confirm(`Limpar todos os ${servicos.length} serviço(s) avulso(s) de ${nomeCliente}?`))
+    if (!(await exibirConfirmacao(`Limpar todos os ${servicos.length} serviço(s) avulso(s) de ${nomeCliente}?`, {
+        titulo: 'Limpar Serviços Avulsos',
+        icone: 'fa-eraser',
+        textoConfirmar: 'Limpar',
+        corConfirmar: '#dc3545'
+    })))
         return;
 
     try {
@@ -636,7 +646,12 @@ async function limparServicosAvulsosCliente(clienteId, nomeCliente) {
 }
 
 async function excluirVendaAvulsaCliente(id, descricao) {
-    if (!confirm(`Tem certeza que deseja excluir o serviço "${descricao}"?`)) {
+    if (!(await exibirConfirmacao(`Tem certeza que deseja excluir o serviço "${descricao}"?`, {
+        titulo: 'Excluir Serviço',
+        icone: 'fa-trash-alt',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    }))) {
         return;
     }
 
@@ -672,7 +687,12 @@ async function excluirVendaAvulsaCliente(id, descricao) {
 }
 
 async function excluirPacoteCliente(idVenda, nomePacote) {
-    if (!confirm(`Tem certeza que deseja excluir o pacote "${nomePacote}"? Essa ação não pode ser desfeita.`)) {
+    if (!(await exibirConfirmacao(`Tem certeza que deseja excluir o pacote "${nomePacote}"? Essa ação não pode ser desfeita.`, {
+        titulo: 'Excluir Pacote',
+        icone: 'fa-box-open',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    }))) {
         return;
     }
 
@@ -703,7 +723,12 @@ async function excluirPacoteCliente(idVenda, nomePacote) {
 }
 
 async function excluirPetDoCard(petId, nomePet) {
-    if (!confirm(`Tem certeza que deseja excluir o pet ${nomePet}? Isso também remove o histórico de serviços dele.`)) {
+    if (!(await exibirConfirmacao(`Tem certeza que deseja excluir o pet ${nomePet}? Isso também remove o histórico de serviços dele.`, {
+        titulo: 'Excluir Pet',
+        icone: 'fa-paw',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    }))) {
         return;
     }
 
@@ -746,7 +771,12 @@ async function excluirPetHistorico(nomePet, nomeDono) {
         return;
     }
 
-    if (!confirm(`Tem certeza que deseja excluir o pet ${nomePet}? Isso também remove o histórico de serviços dele.`)) {
+    if (!(await exibirConfirmacao(`Tem certeza que deseja excluir o pet ${nomePet}? Isso também remove o histórico de serviços dele.`, {
+        titulo: 'Excluir Pet',
+        icone: 'fa-paw',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    }))) {
         return;
     }
 
@@ -923,7 +953,7 @@ function adicionarPetNovoCliente() {
     const novoPet = document.createElement('div');
     novoPet.className = 'pet-form-novo-cliente';
     novoPet.setAttribute('data-pet-index', totalPets);
-    novoPet.style.cssText = 'border: 1px dashed #e6ddc8; border-radius: 8px; padding: 12px; margin-bottom: 12px;';
+    novoPet.style.cssText = 'border: 1px dashed #d6cab4; border-radius: 8px; padding: 14px; margin-bottom: 12px; background: rgba(255,255,255,0.45);';
 
     novoPet.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
@@ -936,29 +966,31 @@ function adicionarPetNovoCliente() {
             </button>
         </div>
 
-        <div class="field" style="margin-bottom: 15px;">
-            <label class="form-label">Nome do Pet</label>
-            <input type="text" class="form-ctrl pet-nome-novo-cliente" placeholder="Nome do pet">
-        </div>
+        <div class="modal-grid-3" style="margin-bottom: 12px;">
+            <div class="field">
+                <label class="form-label">Nome do Pet</label>
+                <input type="text" class="form-ctrl pet-nome-novo-cliente" placeholder="Nome do pet">
+            </div>
 
-        <div class="field" style="margin-bottom: 15px;">
-            <label class="form-label">Raça</label>
-            <input type="text" class="form-ctrl pet-raca-novo-cliente" placeholder="Ex: Shih-tzu, Spitz, SRD...">
-        </div>
+            <div class="field">
+                <label class="form-label">Raça</label>
+                <input type="text" class="form-ctrl pet-raca-novo-cliente" placeholder="Ex: Shih-tzu, Spitz, SRD...">
+            </div>
 
-        <div class="field" style="margin-bottom: 15px;">
-            <label class="form-label">Tamanho</label>
-            <select class="form-ctrl pet-tamanho-novo-cliente">
-                <option value="">Selecione</option>
-                <option value="Pequeno">Pequeno</option>
-                <option value="Médio">Médio</option>
-                <option value="Grande">Grande</option>
-            </select>
+            <div class="field">
+                <label class="form-label">Tamanho</label>
+                <select class="form-ctrl pet-tamanho-novo-cliente">
+                    <option value="">Selecione</option>
+                    <option value="Pequeno">Pequeno</option>
+                    <option value="Médio">Médio</option>
+                    <option value="Grande">Grande</option>
+                </select>
+            </div>
         </div>
 
         <div class="field">
             <label class="form-label">Observações do Pet</label>
-            <textarea class="form-ctrl pet-observacoes-novo-cliente" rows="3" placeholder="Ex: medroso, bravo, alérgico, usa focinheira, cuidados especiais..."></textarea>
+            <textarea class="form-ctrl pet-observacoes-novo-cliente" rows="2" placeholder="Ex: medroso, bravo, alérgico, usa focinheira, cuidados especiais..."></textarea>
         </div>
     `;
 
@@ -2067,7 +2099,12 @@ async function excluirCliente(id) {
         return;
     }
 
-    const confirmar = confirm(`Tem certeza que deseja excluir o cliente ${cliente.nome}? Isso também remove os pets e pacotes vinculados a ele.`);
+    const confirmar = await exibirConfirmacao(`Tem certeza que deseja excluir o cliente ${cliente.nome}? Isso também remove os pets e pacotes vinculados a ele.`, {
+        titulo: 'Excluir Cliente',
+        icone: 'fa-user-times',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    });
 
     if (!confirmar) {
         return;

@@ -12,19 +12,16 @@ import javax.persistence.NoResultException;
 
 public class VendaPacoteDAO {
 
-    private EntityManager em;
-
-    public VendaPacoteDAO() {
-        this.em = JPAUtil.getEntityManager();
-    }
-
     public void salvar(VendaPacote venda) {
+        EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
             em.persist(venda);
             em.getTransaction().commit();
         } catch (Exception e) {
-            em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             throw e;
         } finally {
             em.close();

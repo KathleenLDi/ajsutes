@@ -51,27 +51,27 @@ public class ListarFuncionariosAdmServlet extends HttpServlet {
 
                 json.append("{")
                         .append("\"id\":").append(idFuncionario).append(",")
-                        .append("\"nome\":\"").append(nome).append("\",")
-                        .append("\"email\":\"").append(email).append("\",")
-                        .append("\"cpf\":\"").append(cpf).append("\",")
-                        .append("\"rg\":\"").append(rg).append("\",")
-                        .append("\"perfil\":\"").append(perfil).append("\",")
-                        .append("\"data_criacao\":\"").append(data_criacao).append("\",")
+                        .append("\"nome\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(nome)).append("\",")
+                        .append("\"email\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(email)).append("\",")
+                        .append("\"cpf\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(cpf)).append("\",")
+                        .append("\"rg\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(rg)).append("\",")
+                        .append("\"perfil\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(perfil)).append("\",")
+                        .append("\"data_criacao\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(data_criacao)).append("\",")
                         .append("\"conta_ativa\":\"").append(conta_ativa).append("\",")
-                        .append("\"matricula\":\"").append(matricula).append("\",")
-                        .append("\"funcao\":\"").append(funcao).append("\",")
+                        .append("\"matricula\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(matricula)).append("\",")
+                        .append("\"funcao\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(funcao)).append("\",")
                         .append("\"salario\":").append(salario).append(",");
 
                 if (f.getEndereco() != null) {
                     Endereco end = f.getEndereco();
                     json.append("\"endereco\":{")
-                            .append("\"cep\":\"").append(end.getCep() != null ? end.getCep() : "").append("\",")
-                            .append("\"logradouro\":\"").append(end.getLogradouro() != null ? end.getLogradouro().replace("\"", "\\\"") : "").append("\",")
-                            .append("\"numero\":\"").append(end.getNumero() != null ? end.getNumero() : "").append("\",")
-                            .append("\"bairro\":\"").append(end.getBairro() != null ? end.getBairro().replace("\"", "\\\"") : "").append("\",")
-                            .append("\"cidade\":\"").append(end.getCidade() != null ? end.getCidade().replace("\"", "\\\"") : "").append("\",")
-                            .append("\"uf\":\"").append(end.getUf() != null ? end.getUf() : "").append("\",")
-                            .append("\"complemento\":\"").append(end.getComplemento() != null ? end.getComplemento().replace("\"", "\\\"") : "").append("\"")
+                            .append("\"cep\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getCep())).append("\",")
+                            .append("\"logradouro\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getLogradouro())).append("\",")
+                            .append("\"numero\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getNumero())).append("\",")
+                            .append("\"bairro\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getBairro())).append("\",")
+                            .append("\"cidade\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getCidade())).append("\",")
+                            .append("\"uf\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getUf())).append("\",")
+                            .append("\"complemento\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getComplemento())).append("\"")
                             .append("}");
                 } else {
                     json.append("\"endereco\":null");

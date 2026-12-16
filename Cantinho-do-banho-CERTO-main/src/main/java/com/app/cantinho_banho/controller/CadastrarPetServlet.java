@@ -9,6 +9,9 @@ import com.app.cantinho_banho.dao.PetDAO;
 import com.app.cantinho_banho.model.Cliente;
 import com.app.cantinho_banho.model.Pet;
 import com.app.cantinho_banho.resources.Function;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.util.stream.Collectors;
 import javax.servlet.annotation.WebServlet;
@@ -27,30 +30,31 @@ public class CadastrarPetServlet extends HttpServlet {
 
         try {
             String jsonStr = request.getReader().lines().collect(Collectors.joining());
+            JsonObject obj = JsonParser.parseString(jsonStr).getAsJsonObject();
 
             Pet pet = new Pet();
 
-            String idStr = extrairCampo(jsonStr, "id");
-            if (idStr != null && !idStr.isEmpty() && !idStr.equals("null")) {
+            String idStr = getJsonString(obj, "id");
+            if (idStr != null && !idStr.isEmpty() && !"null".equalsIgnoreCase(idStr)) {
                 pet.setId(Long.parseLong(idStr));
             }
 
-            pet.setNome(extrairCampo(jsonStr, "nome"));
+            pet.setNome(getJsonString(obj, "nome"));
             if (Function.isInicioBarraInvertida(pet.getNome())) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
                 response.getWriter().write("O Nome não pode iniciar com barra invertida.");
                 return;
             }
-            pet.setTipo(extrairCampo(jsonStr, "tipo"));
-            if (Function.isInicioBarraInvertida(pet.getNome())) {
+            pet.setTipo(getJsonString(obj, "tipo"));
+            if (Function.isInicioBarraInvertida(pet.getTipo())) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
                 response.getWriter().write("O Tipo não pode iniciar com barra invertida.");
                 return;
             }
 
-            pet.setRaca(extrairCampo(jsonStr, "raca"));
+            pet.setRaca(getJsonString(obj, "raca"));
             if (Function.isInicioBarraInvertida(pet.getRaca())) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
@@ -58,8 +62,8 @@ public class CadastrarPetServlet extends HttpServlet {
                 return;
             }
 
-            pet.setPorte(extrairCampo(jsonStr, "porte"));
-            pet.setObs(extrairCampo(jsonStr, "obs"));
+            pet.setPorte(getJsonString(obj, "porte"));
+            pet.setObs(getJsonString(obj, "obs"));
             if (Function.isInicioBarraInvertida(pet.getObs())) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
@@ -67,37 +71,46 @@ public class CadastrarPetServlet extends HttpServlet {
                 return;
             }
 
-            Long clienteId = Long.parseLong(extrairCampo(jsonStr, "clienteId"));
+            String clienteIdStr = getJsonString(obj, "clienteId");
+            if (clienteIdStr == null || clienteIdStr.isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write("{\"erro\": \"Cliente é obrigatório.\"}");
+                return;
+            }
+
+            Long clienteId = Long.parseLong(clienteIdStr);
             Cliente cliente = new ClienteDAO().buscarPorId(clienteId);
+            if (cliente == null) {
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                response.getWriter().write("{\"erro\": \"Cliente não encontrado.\"}");
+                return;
+            }
             pet.setDono(cliente);
 
-            new PetDAO().salvarOuAtualizar(pet);
+            Pet salvo = new PetDAO().salvarOuAtualizar(pet);
+            if (salvo == null) {
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().write("{\"erro\": \"Falha ao salvar o pet no banco de dados.\"}");
+                return;
+            }
             response.getWriter().write("{\"status\": \"sucesso\"}");
 
             com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosCadPet();
 
         } catch (Exception e) {
             response.setStatus(500);
-            response.getWriter().write("{\"erro\": \"" + e.getMessage() + "\"}");
+            response.getWriter().write("{\"erro\": \"Erro ao salvar pet.\"}");
         }
     }
 
-    private String extrairCampo(String json, String campo) {
-        String chave = "\"" + campo + "\":\"";
-        int inicio = json.indexOf(chave);
-        if (inicio == -1) {
-            chave = "\"" + campo + "\":";
-            inicio = json.indexOf(chave);
-            if (inicio == -1) {
-                return "";
-            }
-            int fim = json.indexOf(",", inicio + chave.length());
-            if (fim == -1) {
-                fim = json.indexOf("}", inicio + chave.length());
-            }
-            return json.substring(inicio + chave.length(), fim).trim().replace("\"", "");
+    private String getJsonString(JsonObject obj, String campo) {
+        if (obj == null || !obj.has(campo)) {
+            return "";
         }
-        int fim = json.indexOf("\"", inicio + chave.length());
-        return json.substring(inicio + chave.length(), fim);
+        JsonElement el = obj.get(campo);
+        if (el == null || el.isJsonNull()) {
+            return "";
+        }
+        return el.getAsString();
     }
 }

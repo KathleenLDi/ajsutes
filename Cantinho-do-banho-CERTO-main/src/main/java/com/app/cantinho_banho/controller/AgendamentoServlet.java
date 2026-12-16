@@ -26,6 +26,8 @@ public class AgendamentoServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
 
         String nomeDono = request.getParameter("nomeDono");
         if (Function.isInicioBarraInvertida(nomeDono)) {
@@ -54,11 +56,7 @@ public class AgendamentoServlet extends HttpServlet {
 
         String portePet = request.getParameter("portePet");
         String tipoPet = request.getParameter("tipo");
-
-        Long servicoId = Long.parseLong(request.getParameter("servico"));
-        ServicoDAO servicoDAO = new ServicoDAO();
-        Servico servicoObj = servicoDAO.buscarPorId(servicoId);
-
+        String servicoParam = request.getParameter("servico");
         String dataStr = request.getParameter("data");
         String horaStr = request.getParameter("hora");
 
@@ -66,17 +64,65 @@ public class AgendamentoServlet extends HttpServlet {
         AgendamentoDAO agendamentoDAO = new AgendamentoDAO();
 
         try {
-            LocalDate data = LocalDate.parse(dataStr);
-            LocalTime hora = LocalTime.parse(horaStr);
+            if (nomeDono == null || nomeDono.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"erro\":\"Nome do dono é obrigatório.\"}");
+                return;
+            }
+            if (telefone == null || telefone.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"erro\":\"Telefone é obrigatório.\"}");
+                return;
+            }
+            if (nomePet == null || nomePet.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"erro\":\"Nome do pet é obrigatório.\"}");
+                return;
+            }
+            if (servicoParam == null || servicoParam.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"erro\":\"Serviço é obrigatório.\"}");
+                return;
+            }
+            if (dataStr == null || dataStr.trim().isEmpty() || horaStr == null || horaStr.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"erro\":\"Data e horário são obrigatórios.\"}");
+                return;
+            }
+            nomeDono = nomeDono.trim();
+            telefone = telefone.trim();
+            nomePet = nomePet.trim();
+            if (racaPet != null) {
+                racaPet = racaPet.trim();
+            }
+
+            Long servicoId = Long.parseLong(servicoParam.trim());
+            ServicoDAO servicoDAO = new ServicoDAO();
+            Servico servicoObj = servicoDAO.buscarPorId(servicoId);
+            if (servicoObj == null) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"erro\":\"Serviço selecionado não encontrado.\"}");
+                return;
+            }
+
+            LocalDate data = LocalDate.parse(dataStr.trim());
+            LocalTime hora = LocalTime.parse(horaStr.trim());
 
             // =================================================================
             // NOVA LÓGICA DE AGENDAMENTO FLEXÍVEL (LIMITE POR HORÁRIO)
             // =================================================================
             ConfigEmpresaDAO configDAO = new ConfigEmpresaDAO();
             ConfigEmpresa config = configDAO.obterConfiguracao();
-            
+
             // Assume 1 como limite padrão caso a configuração não exista no banco ainda
-            int limitePorHorario = (config != null && config.getLimitePorHorario() > 0) ? config.getLimitePorHorario() : 1;
+            int limitePorHorario = (config != null && config.getLimitePorHorario() != null && config.getLimitePorHorario() > 0)
+                    ? config.getLimitePorHorario() : 1;
             
             // Conta os agendamentos ativos para a mesma data e hora
             long agendamentosAtuais = agendamentoDAO.contarAgendamentosPorHorario(data, hora);
@@ -143,10 +189,14 @@ public class AgendamentoServlet extends HttpServlet {
             response.setContentType("application/json;charset=UTF-8");
             response.getWriter().write("{\"status\":\"success\", \"id\":" + agendamento.getId() + ", \"mensagem\":\"Agendamento confirmado para: " + dataStr + " às " + horaStr + "\"}");
 
+        } catch (NumberFormatException | java.time.format.DateTimeParseException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"erro\":\"Data, horário ou serviço inválido.\"}");
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"erro\":\"" + e.getMessage() + "\"}");
+            response.getWriter().write("{\"erro\":\"" + Function.escapeJson(e.getMessage()) + "\"}");
         }
     }
 }

@@ -17,11 +17,30 @@ public class CadastrarBoletoServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json;charset=UTF-8");
 
         try {
             String descricao = request.getParameter("descricao");
-            Double valor = Double.parseDouble(request.getParameter("valor"));
+            if (descricao == null || descricao.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write("{\"erro\": \"A descrição do boleto é obrigatória.\"}");
+                return;
+            }
+            if (com.app.cantinho_banho.resources.Function.isInicioBarraInvertida(descricao)) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write("{\"erro\": \"A descrição não pode iniciar com barra invertida.\"}");
+                return;
+            }
+            descricao = descricao.trim();
+
+            Double valor = com.app.cantinho_banho.resources.Function.parseDecimal(request.getParameter("valor"));
             String dataVencimentoStr = request.getParameter("dataVencimento");
+            if (dataVencimentoStr == null || dataVencimentoStr.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write("{\"erro\": \"A data de vencimento é obrigatória.\"}");
+                return;
+            }
             String linhaDigitavel = request.getParameter("linhaDigitavel");
 
             boolean recorrente = "true".equals(request.getParameter("recorrente"));
@@ -38,7 +57,7 @@ public class CadastrarBoletoServlet extends HttpServlet {
             }
 
             BoletoDAO dao = new BoletoDAO();
-            LocalDate dataBase = LocalDate.parse(dataVencimentoStr);
+            LocalDate dataBase = LocalDate.parse(dataVencimentoStr.trim());
 
             String grupoRecorrencia = (recorrente && meses > 1) ? UUID.randomUUID().toString() : null;
 
@@ -65,6 +84,9 @@ public class CadastrarBoletoServlet extends HttpServlet {
                     + (recorrente ? meses + " boletos recorrentes cadastrados com sucesso!" : "Boleto cadastrado com sucesso!")
                     + "\"}");
             com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosBoletos();
+        } catch (NumberFormatException | java.time.format.DateTimeParseException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write("{\"erro\": \"Valor ou data de vencimento inválido.\"}");
         } catch (Exception e) {
             e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

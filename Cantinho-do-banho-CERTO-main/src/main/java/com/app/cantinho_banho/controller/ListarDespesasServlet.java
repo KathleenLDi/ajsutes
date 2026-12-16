@@ -29,13 +29,13 @@ public class ListarDespesasServlet extends HttpServlet {
             for (int i = 0; i < despesas.size(); i++) {
                 Despesa d = despesas.get(i);
                 
-                String descricao = d.getDescricao() != null ? d.getDescricao().replace("\"", "\\\"") : "";
-                String fornecedor = d.getFornecedor() != null ? d.getFornecedor().replace("\"", "\\\"") : "";
-                String formaPag = d.getFormaPagamento() != null ? d.getFormaPagamento() : "";
-                String status = d.getStatus() != null ? d.getStatus() : "";
+                String descricao = com.app.cantinho_banho.resources.Function.escapeJson(d.getDescricao());
+                String fornecedor = com.app.cantinho_banho.resources.Function.escapeJson(d.getFornecedor());
+                String formaPag = com.app.cantinho_banho.resources.Function.escapeJson(d.getFormaPagamento());
+                String status = com.app.cantinho_banho.resources.Function.escapeJson(d.getStatus());
                 String dataCriacao = d.getDataCriacao() != null ? d.getDataCriacao().toString() : "";
-                String dataVencimento = d.getDataVencimento() != null ? d.getDataVencimento() : "";
-                String tipoMov = d.getTipoMovimentacao() != null ? d.getTipoMovimentacao() : "DESPESA";
+                String dataVencimento = com.app.cantinho_banho.resources.Function.escapeJson(d.getDataVencimento());
+                String tipoMov = com.app.cantinho_banho.resources.Function.escapeJson(d.getTipoMovimentacao() != null ? d.getTipoMovimentacao() : "DESPESA");
 
                 json.append("{");
                 json.append("\"id\":").append(d.getId()).append(",");

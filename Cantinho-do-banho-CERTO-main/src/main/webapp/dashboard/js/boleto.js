@@ -100,9 +100,11 @@ function abrirModalEditarVenda(id) {
 
     let valorFloat = parseFloat(String(venda.valor || venda.valorTotal || 0).replace(',', '.'));
 
+    const descricaoLimpa = venda.descricaoBase || String(venda.descricao || '').replace(/^(\d+x\s+)+/i, '').trim();
+
     document.getElementById('edit-venda-id').value = venda.id;
     document.getElementById('edit-venda-cliente').value = venda.cliente || venda.clienteNome || '';
-    document.getElementById('edit-venda-descricao').value = venda.descricao || '';
+    document.getElementById('edit-venda-descricao').value = descricaoLimpa;
     document.getElementById('edit-venda-valor').value = valorFloat.toFixed(2);
     document.getElementById('edit-venda-forma-pag').value = venda.formaPagamento || venda.formaPag || 'DINHEIRO';
 
@@ -177,7 +179,12 @@ async function excluirVenda(id) {
     const venda = (window.vendasAtual || []).find(v => String(v.id) === String(id));
     const descricaoVenda = venda ? (venda.descricao || 'esta venda') : 'esta venda';
 
-    if (!confirm(`Tem certeza que deseja excluir "${descricaoVenda}"? Se for uma venda de produto, a quantidade volta para o estoque.`)) {
+    if (!(await exibirConfirmacao(`Tem certeza que deseja excluir "${descricaoVenda}"? Se for uma venda de produto, a quantidade volta para o estoque.`, {
+        titulo: 'Excluir Venda',
+        icone: 'fa-trash-alt',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    }))) {
         return;
     }
 
@@ -360,7 +367,7 @@ async function abrirModalVenda() {
         await listarEstoque();
     }
 
-    if (typeof listarClientesBD() === 'function') {
+    if (typeof listarClientesBD === 'function') {
         await listarClientesBD();
     }
 
@@ -964,7 +971,10 @@ function renderBoletos(listaBoletos) {
     const filtroMes = document.getElementById('filtro-mes-boleto')?.value;
 
     if (filtroStatus)
-        boletosProcessados = boletosProcessados.filter(b => b.statusCalculado === filtroStatus);
+        boletosProcessados = boletosProcessados.filter(b =>
+            b.statusCalculado === filtroStatus ||
+            (filtroStatus === 'Pendente' && b.statusCalculado === 'Vence Hoje')
+        );
     if (filtroMes)
         boletosProcessados = boletosProcessados.filter(b => b.dataLimpa.startsWith(filtroMes));
 
@@ -1152,7 +1162,12 @@ async function salvarBoleto(e) {
 }
 
 async function baixarBoleto(id, btn) {
-    if (!confirm("Confirmar o pagamento deste boleto?"))
+    if (!(await exibirConfirmacao('Confirmar o pagamento deste boleto?', {
+        titulo: 'Baixar Boleto',
+        icone: 'fa-check-circle',
+        textoConfirmar: 'Confirmar Pago',
+        corConfirmar: '#28a745'
+    })))
         return;
 
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
@@ -1186,7 +1201,12 @@ async function baixarBoleto(id, btn) {
 }
 
 async function excluirBoleto(id) {
-    if (!confirm("Tem certeza que deseja excluir este boleto? Esta ação não pode ser desfeita."))
+    if (!(await exibirConfirmacao('Tem certeza que deseja excluir este boleto? Esta ação não pode ser desfeita.', {
+        titulo: 'Excluir Boleto',
+        icone: 'fa-trash-alt',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    })))
         return;
 
     try {

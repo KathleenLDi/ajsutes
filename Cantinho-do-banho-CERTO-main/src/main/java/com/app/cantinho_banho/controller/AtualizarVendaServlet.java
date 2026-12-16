@@ -26,10 +26,16 @@ public class AtualizarVendaServlet extends HttpServlet {
                 response.getWriter().write("{\"erro\":\"A descrição não pode iniciar com barra invertida.\"}");
                 return;
             }
+            if (descricao != null) {
+                String limpa = descricao.trim().replaceFirst("^(?i)(\\d+x\\s+)+", "").trim();
+                if (!limpa.isEmpty()) {
+                    descricao = limpa;
+                }
+            }
 
             String clienteNome = request.getParameter("clienteNome");
             String formaPagamento = request.getParameter("formaPagamento");
-            Double valorTotal = Double.parseDouble(request.getParameter("valorTotal"));
+            Double valorTotal = Function.parseDecimal(request.getParameter("valorTotal"));
 
             new VendaDAO().atualizar(id, descricao, valorTotal, clienteNome, formaPagamento);
 

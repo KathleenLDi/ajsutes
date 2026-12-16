@@ -26,14 +26,24 @@ public class CadastrarServicoServlet extends HttpServlet {
             }
             String valorStr = request.getParameter("valor");
 
-            if (nome == null || nome.isEmpty() || valorStr == null || valorStr.isEmpty()) {
+            if (nome == null || nome.trim().isEmpty() || valorStr == null || valorStr.trim().isEmpty()) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("Nome e valor do serviço são obrigatórios.");
+                return;
+            }
+
+            double valor = Function.parseDecimal(valorStr);
+            if (valor < 0) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("O valor do serviço não pode ser negativo.");
                 return;
             }
 
             Servico s = new Servico();
-            s.setNome(nome);
-            s.setValor(Double.parseDouble(valorStr.replace(",", ".")));
+            s.setNome(nome.trim());
+            s.setValor(valor);
 
             ServicoDAO dao = new ServicoDAO();
             dao.salvar(s);
@@ -43,8 +53,9 @@ public class CadastrarServicoServlet extends HttpServlet {
             com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosServico();
 
         } catch (NumberFormatException e) {
-            e.printStackTrace();
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Valor numérico inválido para o serviço.");
         }
     }
 }

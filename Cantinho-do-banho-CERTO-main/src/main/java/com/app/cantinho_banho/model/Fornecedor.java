@@ -29,7 +29,7 @@ public class Fornecedor implements Serializable {
     @JoinColumn(name = "endereco_id")
     private Endereco endereco;
     @Column(nullable = false)
-    private final LocalDateTime dataCadastro;
+    private LocalDateTime dataCadastro;
 
     private String email;
     private boolean ativo;

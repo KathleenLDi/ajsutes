@@ -18,7 +18,9 @@ public class FornecedorDAO {
             }
             em.getTransaction().commit();
         } catch (Exception e) {
-            em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             throw e;
         } finally {
             em.close();
@@ -50,7 +52,9 @@ public class FornecedorDAO {
             em.merge(fornecedor);
             em.getTransaction().commit();
         } catch (Exception e) {
-            em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             throw e;
         } finally {
             em.close();
@@ -63,6 +67,10 @@ public class FornecedorDAO {
             em.getTransaction().begin();
             Fornecedor fornecedor = em.find(Fornecedor.class, id);
             if (fornecedor != null) {
+                // Desvincula produtos que referenciam este fornecedor para evitar violação de FK
+                em.createQuery("UPDATE Produto p SET p.fornecedor = null WHERE p.fornecedor.id = :fId")
+                        .setParameter("fId", id)
+                        .executeUpdate();
                 em.remove(fornecedor);
             }
             em.getTransaction().commit();

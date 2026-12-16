@@ -32,28 +32,28 @@ public class ListarFornecedoresServlet extends HttpServlet {
                 json.append("{");
                 json.append("\"id\":").append(f.getId()).append(",");
 
-                String razaoSocial = f.getRazaoSocial() != null ? f.getRazaoSocial().replace("\"", "\\\"") : "";
+                String razaoSocial = com.app.cantinho_banho.resources.Function.escapeJson(f.getRazaoSocial());
                 json.append("\"nome\":\"").append(razaoSocial).append("\",");
 
-                String cnpj = f.getCnpj() != null ? f.getCnpj().replace("\"", "\\\"") : "";
+                String cnpj = com.app.cantinho_banho.resources.Function.escapeJson(f.getCnpj());
                 json.append("\"cnpj\":\"").append(cnpj).append("\",");
 
-                String telefone = f.getTelefone() != null ? f.getTelefone().replace("\"", "\\\"") : "";
+                String telefone = com.app.cantinho_banho.resources.Function.escapeJson(f.getTelefone());
                 json.append("\"telefone\":\"").append(telefone).append("\",");
 
-                String email = f.getEmail() != null ? f.getEmail().replace("\"", "\\\"") : "";
+                String email = com.app.cantinho_banho.resources.Function.escapeJson(f.getEmail());
                 json.append("\"email\":\"").append(email).append("\",");
 
                 if (f.getEndereco() != null) {
                     Endereco end = f.getEndereco();
                     json.append("\"endereco\":{");
-                    json.append("\"cep\":\"").append(end.getCep() != null ? end.getCep() : "").append("\",");
-                    json.append("\"logradouro\":\"").append(end.getLogradouro() != null ? end.getLogradouro().replace("\"", "\\\"") : "").append("\",");
-                    json.append("\"numero\":\"").append(end.getNumero() != null ? end.getNumero() : "").append("\",");
-                    json.append("\"bairro\":\"").append(end.getBairro() != null ? end.getBairro().replace("\"", "\\\"") : "").append("\",");
-                    json.append("\"cidade\":\"").append(end.getCidade() != null ? end.getCidade().replace("\"", "\\\"") : "").append("\",");
-                    json.append("\"uf\":\"").append(end.getUf() != null ? end.getUf() : "").append("\",");
-                    json.append("\"complemento\":\"").append(end.getComplemento() != null ? end.getComplemento().replace("\"", "\\\"") : "").append("\"");
+                    json.append("\"cep\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getCep())).append("\",");
+                    json.append("\"logradouro\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getLogradouro())).append("\",");
+                    json.append("\"numero\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getNumero())).append("\",");
+                    json.append("\"bairro\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getBairro())).append("\",");
+                    json.append("\"cidade\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getCidade())).append("\",");
+                    json.append("\"uf\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getUf())).append("\",");
+                    json.append("\"complemento\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(end.getComplemento())).append("\"");
                     json.append("}");
                 } else {
                     json.append("\"endereco\":null");

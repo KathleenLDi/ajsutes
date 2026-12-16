@@ -174,11 +174,67 @@ strong {
     transform: scaleX(1);
 }
 
-.nav-admin {
-    color: var(--dourado) !important;
-    border: 1px solid var(--borda-forte) !important;
-    border-radius: 6px;
-    margin-left: 8px;
+.nav-admin,
+.footer-links a.nav-admin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 22px;
+    margin-top: 4px;
+    margin-left: 0;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dourado-claro) !important;
+    background: linear-gradient(135deg, rgba(201, 169, 110, 0.14), rgba(201, 169, 110, 0.04));
+    border: 1px solid rgba(201, 169, 110, 0.48) !important;
+    border-radius: 50px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(232, 213, 163, 0.18);
+    text-decoration: none;
+    transition: var(--transicao);
+    white-space: nowrap;
+}
+
+.nav-admin span,
+.footer-links a.nav-admin span {
+    color: inherit;
+}
+
+.nav-admin i,
+.footer-links a.nav-admin i {
+    color: var(--dourado);
+    font-size: 0.85rem;
+    transition: var(--transicao);
+}
+
+.nav-admin .nav-admin-arrow,
+.footer-links a.nav-admin .nav-admin-arrow {
+    font-size: 0.7rem;
+    opacity: 0.7;
+    transform: translateX(0);
+}
+
+.nav-admin:hover,
+.footer-links a.nav-admin:hover {
+    background: linear-gradient(135deg, var(--dourado-claro), var(--dourado));
+    border-color: var(--dourado-claro) !important;
+    color: var(--preto) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 26px rgba(201, 169, 110, 0.35);
+}
+
+.nav-admin:hover i,
+.footer-links a.nav-admin:hover i {
+    color: var(--preto);
+}
+
+.nav-admin:hover .nav-admin-arrow,
+.footer-links a.nav-admin:hover .nav-admin-arrow {
+    opacity: 1;
+    transform: translateX(3px);
 }
 
 .navbar-toggler {
@@ -764,24 +820,41 @@ strong {
 .carousel-indicators-custom {
     display: flex;
     justify-content: center;
-    gap: 8px;
-    margin-top: 20px;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
 }
 
 .carousel-indicators-custom button {
+    position: relative;
     width: 28px;
-    height: 2px;
+    height: 3px;
     background: var(--borda-forte);
     border: none;
-    border-radius: 2px;
+    border-radius: 999px;
     cursor: pointer;
     transition: var(--transicao);
     padding: 0;
+    opacity: 0.5;
+}
+
+.carousel-indicators-custom button::before {
+    content: '';
+    position: absolute;
+    inset: -10px -2px;
+}
+
+.carousel-indicators-custom button:hover {
+    opacity: 0.9;
+    background: var(--dourado-claro);
 }
 
 .carousel-indicators-custom button.active {
     background: var(--dourado);
     width: 48px;
+    height: 4px;
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(201, 169, 110, 0.55);
 }
 
 /* ============================================

@@ -28,6 +28,12 @@ public class CadastrarPacoteServlet extends HttpServlet {
 
         try {
             String nome = request.getParameter("nome");
+            if (nome == null || nome.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("O Nome do pacote é obrigatório.");
+                return;
+            }
             if (Function.isInicioBarraInvertida(nome)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
@@ -36,7 +42,7 @@ public class CadastrarPacoteServlet extends HttpServlet {
             }
 
             int validade = Integer.parseInt(request.getParameter("validade"));
-            double valor = Double.parseDouble(request.getParameter("valor"));
+            double valor = Function.parseDecimal(request.getParameter("valor"));
             String itensJson = request.getParameter("itens");
 
             List<PacoteServico> itens = montarItens(itensJson);
@@ -64,7 +70,11 @@ public class CadastrarPacoteServlet extends HttpServlet {
             response.getWriter().write("{\"sucesso\": true}");
 
             com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosPacote();
-        } catch (IOException | NumberFormatException e) {
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Validade ou valor inválido para o pacote.");
+        } catch (IOException e) {
             e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("Erro ao salvar pacote.");

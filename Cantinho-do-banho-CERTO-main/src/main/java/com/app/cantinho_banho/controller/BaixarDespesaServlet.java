@@ -39,6 +39,9 @@ public class BaixarDespesaServlet extends HttpServlet {
                 
                 com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosDespesa();
             } else {
+                if (em.getTransaction().isActive()) {
+                    em.getTransaction().rollback();
+                }
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 response.getWriter().write("{\"erro\":\"Despesa não encontrada.\"}");
             }

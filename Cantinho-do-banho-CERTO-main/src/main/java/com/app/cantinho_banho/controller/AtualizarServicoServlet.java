@@ -27,13 +27,27 @@ public class AtualizarServicoServlet extends HttpServlet {
             }
             
             String valorStr = request.getParameter("valor");
+            if (nome == null || nome.trim().isEmpty() || valorStr == null || valorStr.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("Nome e valor do serviço são obrigatórios.");
+                return;
+            }
+
+            double valor = Function.parseDecimal(valorStr);
+            if (valor < 0) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("O valor do serviço não pode ser negativo.");
+                return;
+            }
 
             ServicoDAO dao = new ServicoDAO();
             Servico s = dao.buscarPorId(id);
 
             if (s != null) {
-                s.setNome(nome);
-                s.setValor(Double.parseDouble(valorStr.replace(",", ".")));
+                s.setNome(nome.trim());
+                s.setValor(valor);
                 dao.atualizar(s);
                 response.setStatus(HttpServletResponse.SC_OK);
 
@@ -41,6 +55,10 @@ public class AtualizarServicoServlet extends HttpServlet {
             } else {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             }
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Valor numérico inválido.");
         } catch (Exception e) {
             e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

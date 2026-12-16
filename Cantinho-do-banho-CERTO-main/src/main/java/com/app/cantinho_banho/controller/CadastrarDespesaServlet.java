@@ -20,15 +20,22 @@ public class CadastrarDespesaServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
 
         try {
-            Despesa d = new Despesa();
-            d.setDescricao(request.getParameter("descricao"));
-            if (Function.isInicioBarraInvertida(d.getDescricao())) {
+            String descricao = request.getParameter("descricao");
+            if (descricao == null || descricao.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("A Descrição da despesa é obrigatória.");
+                return;
+            }
+            if (Function.isInicioBarraInvertida(descricao)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
                 response.getWriter().write("A Descrição não pode iniciar com barra invertida.");
                 return;
             }
-            d.setValor(Double.parseDouble(request.getParameter("valor")));
+            Despesa d = new Despesa();
+            d.setDescricao(descricao.trim());
+            d.setValor(Function.parseDecimal(request.getParameter("valor")));
             d.setFornecedor(request.getParameter("fornecedor"));
             if (Function.isInicioBarraInvertida(d.getFornecedor())) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -48,6 +55,10 @@ public class CadastrarDespesaServlet extends HttpServlet {
             response.setStatus(HttpServletResponse.SC_CREATED);
 
             com.app.cantinho_banho.websocket.AtualizacaoWebSocket.notificarTodosDespesa();
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Valor numérico inválido para a despesa.");
         } catch (Exception e) {
             e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

@@ -48,7 +48,7 @@ public class ListarAgendamentosServlet extends HttpServlet {
             json.append("\"tipo\":\"").append(escapeJson(tipoPet)).append("\",");
             json.append("\"porte\":\"").append(escapeJson(portePet)).append("\",");
             json.append("\"raca\":\"").append(escapeJson(racaPet)).append("\",");
-            json.append("\"servico\":\"").append(a.getServico().getNome()).append("\",");
+            json.append("\"servico\":\"").append(escapeJson(a.getServico() != null ? a.getServico().getNome() : "")).append("\",");
             json.append("\"valor\":").append(a.getValor()).append(",");
             json.append("\"funcionario\":\"").append(escapeJson(nomeFunc)).append("\",");
             json.append("\"formaPag\":\"").append(escapeJson(a.getFormPagamento())).append("\",");
@@ -79,9 +79,6 @@ public class ListarAgendamentosServlet extends HttpServlet {
     }
 
     private String escapeJson(String texto) {
-        if (texto == null) {
-            return "";
-        }
-        return texto.replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
+        return com.app.cantinho_banho.resources.Function.escapeJson(texto);
     }
 }

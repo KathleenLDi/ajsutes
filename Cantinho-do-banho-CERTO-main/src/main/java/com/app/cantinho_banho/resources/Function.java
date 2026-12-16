@@ -30,6 +30,67 @@ public class Function {
     }
 
     /**
+     * Escapa com segurança qualquer texto para uso dentro de uma string JSON.
+     */
+    public static String escapeJson(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(texto.length() + 16);
+        for (int i = 0; i < texto.length(); i++) {
+            char c = texto.charAt(i);
+            switch (c) {
+                case '\\':
+                    sb.append("\\\\");
+                    break;
+                case '"':
+                    sb.append("\\\"");
+                    break;
+                case '\n':
+                    sb.append("\\n");
+                    break;
+                case '\r':
+                    sb.append("\\r");
+                    break;
+                case '\t':
+                    sb.append("\\t");
+                    break;
+                case '\b':
+                    sb.append("\\b");
+                    break;
+                case '\f':
+                    sb.append("\\f");
+                    break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Converte valores monetários/decimais tanto no formato brasileiro ("R$ 1.250,50", "125,50")
+     * quanto no formato internacional ("125.50").
+     */
+    public static double parseDecimal(String valorStr) {
+        if (valorStr == null) {
+            throw new NumberFormatException("Valor vazio");
+        }
+        String limpo = valorStr.replace("R$", "").trim();
+        if (limpo.isEmpty()) {
+            throw new NumberFormatException("Valor vazio");
+        }
+        if (limpo.contains(",")) {
+            limpo = limpo.replace(".", "").replace(",", ".");
+        }
+        return Double.parseDouble(limpo);
+    }
+
+    /**
      * Extrai a mensagem mais útil de uma exceção para mostrar ao usuário/logar.
      *
      * Exceções de banco do Hibernate (ex: ConstraintViolationException) costumam ter uma

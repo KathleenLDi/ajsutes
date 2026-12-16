@@ -17,7 +17,9 @@ public class ProdutoDAO {
             }
             em.getTransaction().commit();
         } catch (Exception e) {
-            em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             throw e;
         } finally {
             em.close();
@@ -27,7 +29,7 @@ public class ProdutoDAO {
     public List<Produto> listarTodos() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("SELECT p FROM Produto p WHERE p.ativo = true", Produto.class).getResultList();
+            return em.createQuery("SELECT p FROM Produto p", Produto.class).getResultList();
         } finally {
             em.close();
         }

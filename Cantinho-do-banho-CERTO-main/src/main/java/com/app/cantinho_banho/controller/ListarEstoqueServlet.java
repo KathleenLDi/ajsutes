@@ -39,7 +39,7 @@ public class ListarEstoqueServlet extends HttpServlet {
                 json.append("\"produto\":{");
                 json.append("\"id\":").append(p.getId()).append(",");
                 
-                String nomeProduto = p.getNome() != null ? p.getNome().replace("\"", "\\\"") : "";
+                String nomeProduto = com.app.cantinho_banho.resources.Function.escapeJson(p.getNome());
                 json.append("\"nome\":\"").append(nomeProduto).append("\",");
                 
                 // Usando o seu método getPreco_vendas()
@@ -49,7 +49,7 @@ public class ListarEstoqueServlet extends HttpServlet {
                 // Objeto Fornecedor
                 Fornecedor f = p.getFornecedor();
                 if (f != null) {
-                    String nomeFornecedor = f.getRazaoSocial() != null ? f.getRazaoSocial().replace("\"", "\\\"") : "";
+                    String nomeFornecedor = com.app.cantinho_banho.resources.Function.escapeJson(f.getRazaoSocial());
                     json.append("\"fornecedor\":{");
                     json.append("\"nome\":\"").append(nomeFornecedor).append("\"");
                     json.append("}");

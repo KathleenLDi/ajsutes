@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.time.LocalDateTime;
 
 @WebServlet("/api/estoque/movimentar")
 public class MovimentarEstoqueServlet extends HttpServlet {
@@ -22,27 +23,50 @@ public class MovimentarEstoqueServlet extends HttpServlet {
         response.setCharacterEncoding("UTF-8");
 
         try {
-            StringBuilder sb = new StringBuilder();
-            BufferedReader reader = request.getReader();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
-            }
-            String jsonPayload = sb.toString();
+            String produtoIdStr = null;
+            String tipoStr = null;
+            String qtdStr = null;
 
-            String produtoIdStr = extrairValorJSON(jsonPayload, "\"produtoId\":");
-            String tipoStr = extrairValorJSON(jsonPayload, "\"tipoMovimento\":"); 
-            String qtdStr = extrairValorJSON(jsonPayload, "\"quantidade\":");
+            String contentType = request.getContentType();
+            if (contentType != null && contentType.toLowerCase().contains("application/json")) {
+                StringBuilder sb = new StringBuilder();
+                BufferedReader reader = request.getReader();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line);
+                }
+                String jsonPayload = sb.toString();
 
-           if (produtoIdStr == null && request.getParameter("produtoId") != null) {
+                produtoIdStr = extrairValorJSON(jsonPayload, "\"produtoId\":");
+                tipoStr = extrairValorJSON(jsonPayload, "\"tipoMovimento\":");
+                if (tipoStr == null) {
+                    tipoStr = extrairValorJSON(jsonPayload, "\"tipo\":");
+                }
+                qtdStr = extrairValorJSON(jsonPayload, "\"quantidade\":");
+            } else {
                 produtoIdStr = request.getParameter("produtoId");
                 tipoStr = request.getParameter("tipo");
+                if (tipoStr == null) {
+                    tipoStr = request.getParameter("tipoMovimento");
+                }
                 qtdStr = request.getParameter("quantidade");
             }
 
-            Long produtoId = Long.parseLong(produtoIdStr);
-            String tipo = tipoStr;
-            Integer quantidade = Integer.parseInt(qtdStr);
+            if (produtoIdStr == null || tipoStr == null || qtdStr == null) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write("{\"erro\": \"Parâmetros obrigatórios ausentes.\"}");
+                return;
+            }
+
+            Long produtoId = Long.parseLong(produtoIdStr.trim());
+            String tipo = tipoStr.trim();
+            Integer quantidade = Integer.parseInt(qtdStr.trim());
+
+            if (quantidade <= 0) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write("{\"erro\": \"Quantidade deve ser maior que zero.\"}");
+                return;
+            }
 
             EstoqueDAO estoqueDAO = new EstoqueDAO();
             Estoque estoque = estoqueDAO.buscarPorProdutoId(produtoId);
@@ -63,6 +87,7 @@ public class MovimentarEstoqueServlet extends HttpServlet {
                 
             } else if ("ENTRADA".equalsIgnoreCase(tipo)) {
                 estoque.setQuantidadeAtual(estoque.getQuantidadeAtual() + quantidade);
+                estoque.setDataUltimaReposicao(LocalDateTime.now());
                 
             } else {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

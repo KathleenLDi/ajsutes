@@ -1024,7 +1024,48 @@ body {
 }
 
 .modal-sm {
-    max-width: 400px;
+    max-width: 480px;
+}
+
+.modal-md {
+    max-width: 640px;
+}
+
+.modal-lg {
+    max-width: 780px;
+}
+
+.modal-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.modal-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+}
+
+.modal-grid-endereco-1 {
+    display: grid;
+    grid-template-columns: 150px 1fr 110px;
+    gap: 12px;
+}
+
+.modal-grid-endereco-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 78px;
+    gap: 12px;
+}
+
+@media (max-width: 640px) {
+    .modal-grid-2,
+    .modal-grid-3,
+    .modal-grid-endereco-1,
+    .modal-grid-endereco-2 {
+        grid-template-columns: 1fr;
+    }
 }
 
 .modal-header {

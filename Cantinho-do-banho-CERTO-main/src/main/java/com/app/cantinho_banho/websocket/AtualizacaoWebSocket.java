@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import javax.websocket.OnClose;
+import javax.websocket.OnError;
 import javax.websocket.OnOpen;
 import javax.websocket.Session;
 import javax.websocket.server.ServerEndpoint;
@@ -23,147 +24,78 @@ public class AtualizacaoWebSocket {
         sessoes.remove(session);
     }
 
-    public static void notificarTodos() {
+    @OnError
+    public void onError(Session session, Throwable throwable) {
+        if (session != null) {
+            sessoes.remove(session);
+        }
+    }
+
+    private static void broadcast(String mensagem) {
         for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_TELA");
-                } catch (IOException e) {
-                    e.printStackTrace();
+            if (s == null || !s.isOpen()) {
+                sessoes.remove(s);
+                continue;
+            }
+            try {
+                synchronized (s) {
+                    if (s.isOpen()) {
+                        s.getBasicRemote().sendText(mensagem);
+                    }
                 }
+            } catch (IOException | IllegalStateException e) {
+                sessoes.remove(s);
+            } catch (Throwable t) {
+                sessoes.remove(s);
             }
         }
+    }
+
+    public static void notificarTodos() {
+        broadcast("ATUALIZAR_TELA");
     }
 
     public static void notificarTodosHorario() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_HORARIO");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_HORARIO");
     }
 
     public static void notificarTodosCadCliente() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_CADASTRO");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_CADASTRO");
     }
 
     public static void notificarTodosCadPet() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_PET");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_PET");
     }
 
     public static void notificarTodosProduto() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_PRODUTO");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_PRODUTO");
     }
 
     public static void notificarTodosFornecedor() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_FORNECEDORES");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_FORNECEDORES");
     }
 
     public static void notificarTodosServico() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_SERVICO");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_SERVICO");
     }
 
     public static void notificarTodosPacote() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_PACOTE");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_PACOTE");
     }
 
     public static void notificarTodosDespesa() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_DESPESA");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_DESPESA");
     }
 
     public static void notificarTodosConfigEmpresa() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_CONFIG_EMPRESA");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_CONFIG_EMPRESA");
     }
 
     public static void notificarTodosVenda() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_VENDA");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_VENDA");
     }
 
     public static void notificarTodosBoletos() {
-        for (Session s : sessoes) {
-            if (s.isOpen()) {
-                try {
-                    s.getBasicRemote().sendText("ATUALIZAR_BOLETOS");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        broadcast("ATUALIZAR_BOLETOS");
     }
 }

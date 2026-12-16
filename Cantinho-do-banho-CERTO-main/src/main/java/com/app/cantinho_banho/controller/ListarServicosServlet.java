@@ -28,7 +28,7 @@ public class ListarServicosServlet extends HttpServlet {
                 Servico s = servicos.get(i);
                 json.append("{");
                 json.append("\"id\":").append(s.getId()).append(",");
-                json.append("\"nome\":\"").append(s.getNome().replace("\"", "\\\"")).append("\",");
+                json.append("\"nome\":\"").append(com.app.cantinho_banho.resources.Function.escapeJson(s.getNome())).append("\",");
                 json.append("\"valor\":").append(s.getValor());
                 json.append("}");
 

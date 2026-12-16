@@ -19,7 +19,7 @@ function carregarFuncionariosDoBanco(isAdm = false) {
     if (isAdm) {
         urlDaApi = '../api/funcionarios/listar-adm';
     }
-    fetch(urlDaApi)
+    return fetch(urlDaApi)
             .then(response => {
                 if (!response.ok)
                     throw new Error("Erro ao buscar dados do servidor.");
@@ -245,6 +245,9 @@ function mostrarOcultarFuncao() {
         inputFuncao.required = false;
         inputSalario.required = false;
     }
+    if (typeof validarFormulario === 'function') {
+        validarFormulario();
+    }
 }
 
 function cadastrarUsuario(event) {
@@ -270,7 +273,6 @@ function cadastrarUsuario(event) {
     const formData = new FormData();
     formData.append('nome', nomeDigitado);
     formData.append('email', emailDigitado);
-    formData.append('senha', senhaDigitada);
     formData.append('cpf', document.getElementById('cpfFuncionario').value);
     formData.append('rg', document.getElementById('rgFuncionario').value);
     formData.append('perfil', perfilSelecionado);
@@ -298,6 +300,7 @@ function cadastrarUsuario(event) {
         }
     });
 
+    const eraCadastro = !editFuncId;
     let urlDaApi = '../api/funcionarios/cadastrar';
 
     if (editFuncId) {
@@ -306,7 +309,7 @@ function cadastrarUsuario(event) {
         urlDaApi = '../api/funcionarios/atualizar';
     } else {
         // Cadastro, envia a senha e mantém a rota de cadastrar
-        formData.append('senha', document.getElementById('senhaFuncionario').value);
+        formData.append('senha', senhaDigitada);
     }
 
     const urlEncodedData = new URLSearchParams(formData).toString();
@@ -330,7 +333,7 @@ function cadastrarUsuario(event) {
                 fecharModalFunc();
 
                 // Só exibe a tela de "Sucesso com Senha e Matrícula" se for um cadastro NOVO
-                if (!editFuncId && dadosRecebidos && dadosRecebidos.matricula) {
+                if (eraCadastro && dadosRecebidos && dadosRecebidos.matricula) {
                     document.getElementById('info-matricula').textContent = dadosRecebidos.matricula;
                     document.getElementById('info-nome').textContent = formData.get('nome');
                     document.getElementById('info-email').textContent = formData.get('email');
@@ -363,31 +366,31 @@ async function excluirFunc(id) {
             exibirMensagem('Não é possível excluir este Administrador: o sistema precisa ter pelo menos 1 Admin cadastrado.', 'error');
             return;
         }
-        if (!confirm(`⚠️ Atenção: "${func.nome}" é um Administrador. Tem certeza que deseja excluir este acesso de Admin permanentemente?`)) {
+        if (!(await exibirConfirmacao(`Atenção: "${func.nome}" é um Administrador. Tem certeza que deseja excluir este acesso de Admin permanentemente?`, {
+            titulo: 'Excluir Administrador',
+            icone: 'fa-user-shield',
+            textoConfirmar: 'Excluir Admin',
+            corConfirmar: '#dc3545'
+        }))) {
             return;
         }
     } else {
-        if (!confirm('Tem certeza que deseja excluir este funcionário permanentemente? O acesso dele ao sistema será revogado.')) {
+        if (!(await exibirConfirmacao('Tem certeza que deseja excluir este funcionário permanentemente? O acesso dele ao sistema será revogado.', {
+            titulo: 'Excluir Funcionário',
+            icone: 'fa-user-slash',
+            textoConfirmar: 'Excluir',
+            corConfirmar: '#dc3545'
+        }))) {
             return;
         }
     }
 
     try {
-
-        const btnSalvar = document.querySelector('#modalFunc .btn-primary');
-        const textoOriginalBotao = btnSalvar.innerHTML;
-
-        // 2. Coloca o botão em estado de "Aguarde"
-        btnSalvar.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Aguarde...';
-        btnSalvar.disabled = true;
-        btnSalvar.style.cursor = 'wait';
-        btnSalvar.style.opacity = '0.7';
-
-        // 2. Prepara os dados para enviar ao Java (Formato formulário)
+        // Prepara os dados para enviar ao Java (Formato formulário)
         const params = new URLSearchParams();
         params.append('id', id);
 
-        // 3. Dispara a requisição POST para a nova Servlet
+        // Dispara a requisição POST para a Servlet
         const resposta = await fetch('../api/funcionarios/excluir', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
@@ -395,10 +398,9 @@ async function excluirFunc(id) {
         });
 
         if (resposta.ok) {
-            restaurarBotaoSalvar(btnSalvar, textoOriginalBotao);
             exibirMensagem('Funcionário excluído com sucesso!', 'success');
 
-            // 4. Recarrega a lista de funcionários do banco para atualizar a tela e os dropdowns
+            // Recarrega a lista de funcionários do banco para atualizar a tela e os dropdowns
             await carregarFuncionariosDoBanco(isAdm);
 
         } else {
@@ -408,6 +410,7 @@ async function excluirFunc(id) {
         }
     } catch (erro) {
         console.error("Erro na requisição:", erro);
+        exibirMensagem('Erro de conexão ao excluir funcionário.', 'error');
     }
 }
 
@@ -451,6 +454,7 @@ function validarFormulario() {
     const emailValido = campos.email.value.includes('@') && campos.email.value.length > 5;
     const nomeValido = campos.nome.value.trim().length > 3;
     const senhaValida = editFuncId ? true : campos.senha.value.length >= 4;
+    const perfilValido = perfil === 'Admin' || perfil === 'Funcionario';
 
     let cargoValido = true;
     let salarioValido = true;
@@ -475,7 +479,7 @@ function validarFormulario() {
     }
 
     // O botão só acende se TUDO for verdadeiro
-    btnSalvar.disabled = !(cpfValido && emailValido && nomeValido && cargoValido && salarioValido);
+    btnSalvar.disabled = !(cpfValido && emailValido && nomeValido && senhaValida && perfilValido && cargoValido && salarioValido);
     btnSalvar.style.opacity = btnSalvar.disabled ? "0.5" : "1";
     btnSalvar.style.cursor = btnSalvar.disabled ? "not-allowed" : "pointer";
 }

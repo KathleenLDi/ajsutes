@@ -117,8 +117,19 @@ async function carregarAgendaDoBanco(silencioso = false) {
             }
         }
 
-        if (!document.getElementById('page-dashboard').classList.contains('hidden')) {
-            renderDashboard();
+        if (!document.getElementById('page-dashboard')?.classList.contains('hidden')) {
+            if (typeof renderDashboard === 'function')
+                renderDashboard();
+        }
+        if (!document.getElementById('page-pagamentos')?.classList.contains('hidden')) {
+            if (typeof renderPagamentos === 'function')
+                renderPagamentos();
+        }
+        if (!document.getElementById('page-clientes')?.classList.contains('hidden')) {
+            if (typeof renderClientes === 'function')
+                renderClientes();
+            if (typeof renderPetsHistorico === 'function')
+                renderPetsHistorico();
         }
         if (iconeSync) {
             setTimeout(() => {
@@ -128,6 +139,7 @@ async function carregarAgendaDoBanco(silencioso = false) {
         }
     } catch (erro) {
         if (iconeSync) {
+            iconeSync.classList.remove('fa-spin');
             iconeSync.style.color = '#ff0000';
         }
         if (el) {
@@ -192,9 +204,9 @@ function renderNovos() {
                 ? `<a href="https://wa.me/55${cleanTel(a.contato)}" target="_blank" onclick="event.stopPropagation()" style="color:#25d366; text-decoration: none; font-weight: 500;"><i class="fab fa-whatsapp"></i> ${a.contato}</a>`
                 : `<span style="opacity: 0.6;"><i class="fas fa-phone-slash"></i> Sem contato</span>`;
 
-        let dataReqIso = a.data;
-        if (a.data.includes('/')) {
-            const p = a.data.split('/');
+        let dataReqIso = a.data || '';
+        if (dataReqIso.includes('/')) {
+            const p = dataReqIso.split('/');
             dataReqIso = `${p[2]}-${p[1]}-${p[0]}`;
         }
         const horaPedida = (a.hora || '').substring(0, 5);
@@ -282,6 +294,7 @@ function renderNovos() {
 
 function renderPendentes() {
     const busca = (document.getElementById('busca-pend')?.value || '').toLowerCase();
+    const ordem = document.getElementById('ordenacao-pend')?.value || 'asc';
     const el = document.getElementById('lista-pendentes');
 
     if (!el)
@@ -292,7 +305,11 @@ function renderPendentes() {
                 const texto = `${a.pet || ''}${a.dono || ''}${a.servico || ''}${a.contato || ''}`.toLowerCase();
                 return texto.includes(busca);
             })
-            .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+            .sort((a, b) => {
+                const dhA = (a.data || '') + (a.hora || '');
+                const dhB = (b.data || '') + (b.hora || '');
+                return ordem === 'desc' ? dhB.localeCompare(dhA) : dhA.localeCompare(dhB);
+            });
 
     if (!lista.length) {
         el.innerHTML = `
@@ -1173,7 +1190,19 @@ async function finalizarRetirada(id, btn) {
         return;
     }
 
-    if (!confirm(`Confirmar a entrega do ${item.pet} ao dono? O agendamento será arquivado no histórico.`))
+    const resumoEntrega = forma === 'Pacote'
+            ? `Forma: <strong>Desconto de Pacote</strong>`
+            : `Valor: <strong>R$ ${valorRaw}</strong> · Forma: <strong>${forma}</strong>`;
+    const confirmouEntrega = await exibirConfirmacao(
+            `Confirmar a entrega de <strong>${item.pet}</strong> para <strong>${item.dono || 'o tutor'}</strong>?<br><span style="font-size: 0.95rem; opacity: 0.85;">${resumoEntrega}<br>O agendamento será arquivado no histórico.</span>`,
+            {
+                titulo: 'Confirmar Entrega do Pet',
+                icone: 'fa-paw',
+                textoConfirmar: 'Confirmar Entrega',
+                corConfirmar: '#28a745'
+            }
+    );
+    if (!confirmouEntrega)
         return;
 
     const originalHTML = btn.innerHTML;
@@ -1492,7 +1521,11 @@ async function aceitarPedido(id, btn, dataReal, horaReal, pet) {
 }
 
 async function recusarPedido(id, btn) {
-    if (!confirm(`Deseja mover este pedido para a lista de Pendentes para negociação de horário?`))
+    if (!(await exibirConfirmacao('Deseja mover este pedido para a lista de Pendentes para negociação de horário?', {
+        titulo: 'Mover para Pendentes',
+        icone: 'fa-clock',
+        textoConfirmar: 'Mover'
+    })))
         return;
 
     const originalHTML = btn.innerHTML;
@@ -1574,7 +1607,7 @@ modal.classList.remove('hidden');
         if (serv) {
             inputId.value = serv.id;
             inputNome.value = serv.nome;
-            inputValor.value = serv.valor;
+            inputValor.value = parseFloat(serv.valor || 0).toFixed(2).replace('.', ',');
             titulo.innerHTML = '<i class="fas fa-edit"></i> Editar Serviço';
         }
     } else {
@@ -1639,7 +1672,12 @@ async function salvarServico(e) {
 }
 
 async function excluirServico(id, btn) {
-    if (!confirm("Tem certeza que deseja remover este serviço permanentemente?"))
+    if (!(await exibirConfirmacao('Tem certeza que deseja remover este serviço permanentemente?', {
+        titulo: 'Excluir Serviço',
+        icone: 'fa-trash-alt',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    })))
         return;
 
     const originalHTML = btn.innerHTML;

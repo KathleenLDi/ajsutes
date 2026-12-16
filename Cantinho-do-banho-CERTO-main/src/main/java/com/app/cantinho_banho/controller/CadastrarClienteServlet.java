@@ -38,14 +38,28 @@ public class CadastrarClienteServlet extends HttpServlet {
 
         try {
             String nome = request.getParameter("nome");
+            if (nome == null || nome.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("O Nome do cliente é obrigatório.");
+                return;
+            }
             if (Function.isInicioBarraInvertida(nome)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.setContentType("text/plain;charset=UTF-8");
                 response.getWriter().write("O Nome não pode iniciar com barra invertida.");
                 return;
             }
+            nome = nome.trim();
 
             String telefone = request.getParameter("telefone");
+            if (telefone == null || telefone.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("O Telefone/WhatsApp do cliente é obrigatório.");
+                return;
+            }
+            telefone = telefone.trim();
             String email = request.getParameter("email");
             if (Function.isInicioBarraInvertida(email)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -240,8 +254,8 @@ public class CadastrarClienteServlet extends HttpServlet {
             }
 
             String json = String.format("{\"senha\": \"%s\", \"telefone\": \"%s\", \"status\": \"sucesso\"}",
-                    senhaGerada != null ? senhaGerada : "",
-                    cliente.getTelefone() != null ? cliente.getTelefone() : "");
+                    Function.escapeJson(senhaGerada),
+                    Function.escapeJson(cliente.getTelefone()));
 
             response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write(json);

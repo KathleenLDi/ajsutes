@@ -86,15 +86,6 @@ public class CriarAcessoClienteServlet extends HttpServlet {
 
             ClienteDAO dao = new ClienteDAO();
             Cliente cliente = dao.buscarPorId(clienteId);
-            String telefoneAlvo = cliente.getTelefone();
-            String nomeAlvo = cliente.getNome();
-
-            Cliente duplicado = dao.buscarDuplicadoSemUsuario(nomeAlvo, telefoneAlvo, clienteId);
-
-            if (duplicado != null) {
-                // Transfere o histórico e deleta o duplicado antes de finalizar o acesso
-                dao.fundirClientes(duplicado, cliente);
-            }
 
             if (cliente == null) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
@@ -108,18 +99,31 @@ public class CriarAcessoClienteServlet extends HttpServlet {
                 return;
             }
 
+            if (email == null || email.trim().isEmpty() || cpf == null || cpf.trim().isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write("{\"erro\": \"E-mail e CPF são obrigatórios.\"}");
+                return;
+            }
+
             UsuarioDAO usuarioDAO = new UsuarioDAO();
 
             if (usuarioDAO.existeEmail(email)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write("Este e-mail já está em uso por outra pessoa.");
+                response.getWriter().write("{\"erro\": \"Este e-mail já está em uso por outra pessoa.\"}");
                 return;
             }
 
             if (usuarioDAO.existeCpf(cpf)) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write("Este cpf já está em uso por outra pessoa.");
+                response.getWriter().write("{\"erro\": \"Este CPF já está em uso por outra pessoa.\"}");
                 return;
+            }
+
+            String telefoneAlvo = cliente.getTelefone();
+            String nomeAlvo = cliente.getNome();
+            Cliente duplicado = dao.buscarDuplicadoSemUsuario(nomeAlvo, telefoneAlvo, clienteId);
+            if (duplicado != null) {
+                dao.fundirClientes(duplicado, cliente);
             }
 
             if (cep != null && !cep.trim().isEmpty()) {
@@ -149,6 +153,8 @@ public class CriarAcessoClienteServlet extends HttpServlet {
             u.setReset_password(true);
             u.setSenha(BCrypt.hashpw(senhaGerada, BCrypt.gensalt()));
 
+            cliente.setEmail(email);
+            cliente.setCpf(cpf);
             cliente.setUsuario(u);
 
             dao.criarAcessoEVincular(cliente, u);

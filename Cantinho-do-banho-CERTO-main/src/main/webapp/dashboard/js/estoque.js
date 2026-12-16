@@ -153,8 +153,12 @@ async function movimentarEstoque(produtoId, tipo) {
     try {
         const res = await fetch('../api/estoque/movimentar', {
             method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: `produtoId=${produtoId}&tipo=${tipo}&quantidade=${parseInt(qtd)}`
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                produtoId: produtoId,
+                tipoMovimento: tipo,
+                quantidade: parseInt(qtd, 10)
+            })
         });
 
         if (res.ok) {
@@ -213,10 +217,12 @@ async function salvarProduto(e) {
         fornecedorNome = selectFornecedor.options[selectFornecedor.selectedIndex].text;
     }
 
-    const custoDesmascaradoStr = desmascararMoeda(document.querySelector('input[name="custoTotal"]').value);
+    const formProduto = document.getElementById('form-produto');
+    const inputCusto = formProduto ? formProduto.querySelector('input[name="custoTotal"]') : document.querySelector('input[name="custoTotal"]');
+    const custoDesmascaradoStr = desmascararMoeda(inputCusto ? inputCusto.value : '');
     const custoTotalNum = parseFloat(custoDesmascaradoStr) || 0;
 
-    const selectForma = document.querySelector('select[name="formaPagamento"]');
+    const selectForma = formProduto ? formProduto.querySelector('select[name="formaPagamento"]') : document.querySelector('select[name="formaPagamento"]');
     const formaPagamento = selectForma ? selectForma.value : 'DINHEIRO';
 
     const dados = new URLSearchParams();
@@ -257,7 +263,12 @@ async function salvarProduto(e) {
 }
 
 async function excluirProduto(produtoId) {
-    if (!confirm("Tem a certeza que deseja EXCLUIR este produto definitivamente? Esta ação não pode ser desfeita.")) {
+    if (!(await exibirConfirmacao('Tem certeza que deseja EXCLUIR este produto definitivamente? Esta ação não pode ser desfeita.', {
+        titulo: 'Excluir Produto',
+        icone: 'fa-trash-alt',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    }))) {
         return;
     }
 
@@ -312,19 +323,19 @@ async function carregarFornecedoresConfig() {
             listaFornecedoresLocal = await response.json();
 
             if (listaFornecedoresLocal.length === 0) {
-                el.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:30px; color:#888;">Nenhum fornecedor cadastrado.</td></tr>`;
+                el.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px; color:#888;">Nenhum fornecedor cadastrado.</td></tr>`;
                 return;
             }
 
             el.innerHTML = listaFornecedoresLocal.map(f => `
-                <tr style="border-bottom: 1px solid #2a2a2a;">
+                <tr style="border-bottom: 1px solid #e6ddc8;">
                     <td style="padding: 12px;">
-                        <div style="font-weight: 600; color: #eee;">${f.nome}</div>
-                        <div style="font-size: 0.75rem; color: #888;">${f.email || 'Sem e-mail'}</div>
+                        <div style="font-weight: 600; color: #1b1b1b;">${f.nome}</div>
+                        <div style="font-size: 0.75rem; color: #6c6252;">${f.email || 'Sem e-mail'}</div>
                     </td>
-                    <td style="padding: 12px; color: #888; font-size: 0.85rem;">${f.cnpj || '--'}</td>
-                    <td style="padding: 12px; color: #888; font-size: 0.85rem;">${f.telefone || '--'}</td>
-                    <td style="padding: 12px; color: #666; font-size: 0.75rem;">
+                    <td style="padding: 12px; color: #6c6252; font-size: 0.85rem;">${f.cnpj || '--'}</td>
+                    <td style="padding: 12px; color: #6c6252; font-size: 0.85rem;">${f.telefone || '--'}</td>
+                    <td style="padding: 12px; color: #6c6252; font-size: 0.75rem;">
                         ${f.endereco ? `${f.endereco.cidade} - ${f.endereco.uf}` : 'Sem endereço'}
                     </td>
                     <td style="padding: 12px; text-align: right;">
@@ -459,7 +470,12 @@ async function salvarFornecedor(e) {
 }
 
 async function excluirFornecedor(id) {
-    if (!confirm("⚠️ Tem a certeza que deseja excluir este fornecedor?\nEsta ação não poderá ser desfeita."))
+    if (!(await exibirConfirmacao('Tem certeza que deseja excluir este fornecedor?\nEsta ação não poderá ser desfeita.', {
+        titulo: 'Excluir Fornecedor',
+        icone: 'fa-truck',
+        textoConfirmar: 'Excluir',
+        corConfirmar: '#dc3545'
+    })))
         return;
 
     try {
@@ -468,8 +484,8 @@ async function excluirFornecedor(id) {
         });
 
         if (response.ok) {
-            // Chama a sua função que recarrega a tabela de fornecedores
-            if (typeof carregarFornecedoresParaModal() === 'function') {
+            await carregarFornecedoresConfig();
+            if (typeof carregarFornecedoresParaModal === 'function') {
                 await carregarFornecedoresParaModal();
             }
             exibirMensagem("Fornecedor removido com sucesso!", 'success');
@@ -535,6 +551,9 @@ async function salvarDespesaManual(e) {
     // Se o fornecedor ficar vazio, enviamos 'Diversos'
     dados.append('fornecedor', form.fornecedor.value || 'Diversos');
     dados.append('formaPagamento', form.formaPagamento.value);
+    if (form.dataVencimento && form.dataVencimento.value) {
+        dados.append('dataVencimento', form.dataVencimento.value);
+    }
 
     try {
         const res = await fetch('../api/despesas/cadastrar', {
@@ -640,7 +659,7 @@ function calcularCustoReposicao() {
     const qtd = parseInt(document.getElementById('reposicao-qtd').value) || 0;
     const custoTotal = qtd * produtoReposicaoAtual.custo;
 
-    document.getElementById('reposicao-custo').value = custoTotal.toFixed(2);
+    document.getElementById('reposicao-custo').value = custoTotal.toFixed(2).replace('.', ',');
 }
 
 // =====================================================================
@@ -664,7 +683,10 @@ async function confirmarReposicao() {
         return;
     }
 
-    let valorLimpo = valorSujo.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+    let valorLimpo = valorSujo.replace(/[^\d,.-]/g, '').trim();
+    if (valorLimpo.includes(',')) {
+        valorLimpo = valorLimpo.replace(/\./g, '').replace(',', '.');
+    }
     const custoTotal = parseFloat(valorLimpo);
 
     if (isNaN(custoTotal) || custoTotal <= 0) {
@@ -691,12 +713,15 @@ async function confirmarReposicao() {
             throw new Error(`Falha no estoque. Detalhes: ${erroBackend}`);
         }
 
+        const agoraRep = new Date();
+        const hojeRepIso = `${agoraRep.getFullYear()}-${String(agoraRep.getMonth() + 1).padStart(2, '0')}-${String(agoraRep.getDate()).padStart(2, '0')}`;
         const payloadDespesa = new URLSearchParams();
         payloadDespesa.append('descricao', `Reposição de Estoque: ${quantidade}x ${produtoReposicaoAtual.nome}`);
         payloadDespesa.append('valor', custoTotal.toFixed(2));
         payloadDespesa.append('fornecedor', 'Reposição Interna');
         payloadDespesa.append('formaPagamento', 'DINHEIRO');
         payloadDespesa.append('status', 'PAGO');
+        payloadDespesa.append('dataVencimento', hojeRepIso);
 
         const respDespesa = await fetch('../api/despesas/cadastrar', {
             method: 'POST',
@@ -713,8 +738,11 @@ async function confirmarReposicao() {
 
         fecharModalReposicao();
 
-        if (typeof listarEstoque === 'function') {
-            listarEstoque();
+        if (typeof carregarEstoque === 'function') {
+            await carregarEstoque();
+        }
+        if (typeof carregarDespesas === 'function') {
+            await carregarDespesas();
         }
 
     } catch (erro) {

@@ -28,14 +28,14 @@ public class ListarPacotesServlet extends HttpServlet {
             for (int i = 0; i < pacotes.size(); i++) {
                 Pacote p = pacotes.get(i);
 
-                String nomeSeguro = p.getNome() != null ? p.getNome().replace("\"", "\\\"") : "";
+                String nomeSeguro = com.app.cantinho_banho.resources.Function.escapeJson(p.getNome());
 
                 StringBuilder itensJson = new StringBuilder("[");
                 List<PacoteServico> itens = p.getItens();
                 for (int j = 0; j < itens.size(); j++) {
                     PacoteServico item = itens.get(j);
                     String nomeServico = item.getServico() != null
-                            ? item.getServico().getNome().replace("\"", "\\\"") : "";
+                            ? com.app.cantinho_banho.resources.Function.escapeJson(item.getServico().getNome()) : "";
                     Long servicoId = item.getServico() != null ? item.getServico().getId() : null;
 
                     itensJson.append("{")

@@ -62,7 +62,8 @@ public class ResetSenhaServlet extends HttpServlet {
             response.setStatus(200);
             String jsonResposta = String.format(
                 "{\"mensagem\": \"Senha atualizada com sucesso!\", \"nome\": \"%s\", \"perfil\": \"%s\"}",
-                usuario.getNome(), usuario.getPerfil()
+                com.app.cantinho_banho.resources.Function.escapeJson(usuario.getNome()),
+                com.app.cantinho_banho.resources.Function.escapeJson(usuario.getPerfil())
             );
             response.getWriter().write(jsonResposta);
 

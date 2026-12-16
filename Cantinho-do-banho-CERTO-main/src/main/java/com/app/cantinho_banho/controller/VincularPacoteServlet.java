@@ -54,7 +54,7 @@ public class VincularPacoteServlet extends HttpServlet {
                     String msg = "O pet '" + pet.getNome() + "' já possui o pacote '" + pacote.getNome() + "' ativo com "
                             + pacoteExistente.getSessoesRestantesTotal() + " sessão(ões) restante(s).";
 
-                    response.getWriter().write("{\"sucesso\": false, \"erro\": \"" + msg + "\"}");
+                    response.getWriter().write("{\"sucesso\": false, \"erro\": \"" + com.app.cantinho_banho.resources.Function.escapeJson(msg) + "\"}");
                     return;
                 }
 
@@ -74,7 +74,7 @@ public class VincularPacoteServlet extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write("{\"sucesso\": false, \"erro\": \"" + e.getMessage() + "\"}");
+            response.getWriter().write("{\"sucesso\": false, \"erro\": \"" + com.app.cantinho_banho.resources.Function.escapeJson(e.getMessage()) + "\"}");
         }
     }
 }

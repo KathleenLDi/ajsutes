@@ -20,7 +20,8 @@ public class ObterLimiteAgendamentoServlet extends HttpServlet {
             ConfigEmpresaDAO dao = new ConfigEmpresaDAO();
             ConfigEmpresa config = dao.obterConfiguracao(); 
 
-            int limite = (config != null && config.getLimitePorHorario() > 0) ? config.getLimitePorHorario() : 1;
+            int limite = (config != null && config.getLimitePorHorario() != null && config.getLimitePorHorario() > 0)
+                    ? config.getLimitePorHorario() : 1;
 
             response.getWriter().write("{\"limitePorHorario\": " + limite + "}");
             

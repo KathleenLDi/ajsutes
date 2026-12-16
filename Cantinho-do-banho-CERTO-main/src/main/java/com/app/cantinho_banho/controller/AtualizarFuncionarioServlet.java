@@ -107,7 +107,7 @@ public class AtualizarFuncionarioServlet extends HttpServlet {
                 camposFaltando.add("CPF");
             }
 
-            if (perfil.equals("Funcionario")) {
+            if ("Funcionario".equals(perfil)) {
                 if (funcao == null || funcao.trim().isEmpty()) {
                     camposFaltando.add("Função");
                 }
@@ -172,7 +172,7 @@ public class AtualizarFuncionarioServlet extends HttpServlet {
                     f.setFuncao(funcao);
 
                     String salarioStr = salario;
-                    f.setSalario(salarioStr != null && !salarioStr.trim().isEmpty() ? Double.valueOf(salarioStr) : 0.0);
+                    f.setSalario(salarioStr != null && !salarioStr.trim().isEmpty() ? Function.parseDecimal(salarioStr) : 0.0);
                 } else if (usuario.getPerfil().equals("Admin")) {
                     f.setFuncao("Administrador");
                     f.setSalario(0.0);
@@ -190,7 +190,11 @@ public class AtualizarFuncionarioServlet extends HttpServlet {
             response.setContentType("application/json");
             response.getWriter().write("{\"mensagem\": \"Funcionário atualizado com sucesso!\"}");
 
-        } catch (IOException | NumberFormatException e) {
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Valor de salário ou ID inválido.");
+        } catch (IOException e) {
             response.setStatus(500);
             response.getWriter().write("Erro ao atualizar funcionário. Detalhes: " + e.getMessage());
         }

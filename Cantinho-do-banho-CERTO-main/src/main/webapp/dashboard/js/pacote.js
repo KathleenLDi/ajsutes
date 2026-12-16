@@ -187,7 +187,7 @@ async function salvarPacoteAdmin(e) {
             adicionarItemPacote('novo');
             carregarPacotesAdmin();
 
-            exibirMensagem('Pacote "' + nome + '" criado com sucesso!', 'sucess');
+            exibirMensagem('Pacote "' + nome + '" criado com sucesso!', 'success');
         } else {
             const msg = await res.text();
             exibirMensagem('Erro ao criar pacote' + (msg ? ': ' + msg : '.'), 'error');
@@ -281,7 +281,7 @@ async function salvarEdicaoPacote(e) {
         });
 
         if (res.ok) {
-            exibirMensagem('Pacote atualizado com sucesso!', 'sucess');
+            exibirMensagem('Pacote atualizado com sucesso!', 'success');
             fecharModalEditarPacote();
             carregarPacotesAdmin(); // Atualiza a lista na tela
         } else {
@@ -329,7 +329,12 @@ async function excluirPacote(id, nome, totalSessoes) {
             }
 
         } else {
-            if (!confirm(`O pacote "${nome}" não está em uso por ninguém.\nDeseja excluí-lo definitivamente?`)) {
+            if (!(await exibirConfirmacao(`O pacote "${nome}" não está em uso por ninguém.\nDeseja excluí-lo definitivamente?`, {
+                titulo: 'Excluir Pacote',
+                icone: 'fa-box-open',
+                textoConfirmar: 'Excluir',
+                corConfirmar: '#dc3545'
+            }))) {
                 return;
             }
         }

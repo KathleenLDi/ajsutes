@@ -3,7 +3,9 @@ package com.app.cantinho_banho.controller;
 import com.app.cantinho_banho.dao.ConfigEmpresaDAO;
 import com.app.cantinho_banho.model.ConfigEmpresa;
 import com.app.cantinho_banho.resources.Function;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
@@ -44,24 +46,31 @@ public class SalvarConfigEmpresaServlet extends HttpServlet {
             config.setWhatsappContato(request.getParameter("whatsappContato"));
 
             String regimeStr = request.getParameter("regimeTributario");
-            if (regimeStr != null) {
-                config.setRegimeTributario(Integer.parseInt(regimeStr));
+            if (regimeStr != null && !regimeStr.trim().isEmpty()) {
+                config.setRegimeTributario(Integer.parseInt(regimeStr.trim()));
             }
 
             String ambienteStr = request.getParameter("ambiente");
-            if (ambienteStr != null) {
-                config.setAmbiente(Integer.parseInt(ambienteStr));
+            if (ambienteStr != null && !ambienteStr.trim().isEmpty()) {
+                config.setAmbiente(Integer.parseInt(ambienteStr.trim()));
             }
 
             String limiteHorarioStr = request.getParameter("limitePorHorario");
             config.setLimitePorHorario((limiteHorarioStr != null && !limiteHorarioStr.trim().isEmpty())
-                    ? Integer.parseInt(limiteHorarioStr) : 5);
+                    ? Integer.parseInt(limiteHorarioStr.trim()) : 5);
 
             config.setCertificadoSenha(request.getParameter("senhaCertificado"));
             Part filePart = request.getPart("certificado");
             if (filePart != null && filePart.getSize() > 0) {
-                byte[] bytes = filePart.getInputStream().readAllBytes();
-                config.setCertificadoPfx(bytes);
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                try (InputStream is = filePart.getInputStream()) {
+                    int n;
+                    while ((n = is.read(buffer)) != -1) {
+                        baos.write(buffer, 0, n);
+                    }
+                }
+                config.setCertificadoPfx(baos.toByteArray());
             }
 
             dao.salvar(config);

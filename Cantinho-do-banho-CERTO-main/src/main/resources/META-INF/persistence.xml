@@ -15,6 +15,14 @@
         <class>com.app.cantinho_banho.model.Despesa</class>
         <class>com.app.cantinho_banho.model.NotaFiscal</class>
         <class>com.app.cantinho_banho.model.ConfigEmpresa</class>
+        <class>com.app.cantinho_banho.model.Boleto</class>
+        <class>com.app.cantinho_banho.model.HorarioFuncionamento</class>
+        <class>com.app.cantinho_banho.model.Pacote</class>
+        <class>com.app.cantinho_banho.model.PacoteServico</class>
+        <class>com.app.cantinho_banho.model.Servico</class>
+        <class>com.app.cantinho_banho.model.Venda</class>
+        <class>com.app.cantinho_banho.model.VendaPacote</class>
+        <class>com.app.cantinho_banho.model.VendaPacoteServico</class>
 
         <properties>
             <property name="javax.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
